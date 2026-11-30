@@ -72,7 +72,7 @@
     var dialogue = null;
 
     var actors = {};
-    var actorOrder = ['soyo', 'sakiko', 'mutsumi', 'anon', 'raana'];
+    var actorOrder = ['soyo', 'sakiko', 'mutsumi', 'anon', 'raana', 'tomori', 'taki'];
 
     function emit(name, payload) {
       if (cb[name]) cb[name](payload);
@@ -115,7 +115,7 @@
         if (!a) return;
         if (uniformMode === 'ep8') {
           if (id === 'raana') a.palette = 'casual';
-          else if (id === 'sakiko' || id === 'anon') a.palette = 'summer';
+          else if (id === 'sakiko' || id === 'anon' || id === 'tomori' || id === 'taki') a.palette = 'summer';
           else a.palette = 'winter';
         } else {
           if (id === 'raana') {
@@ -183,6 +183,32 @@
           actors.raana.expression = 'munch';
           actors.raana.bubble = 'none';
           actors.raana.path = [];
+        }
+      }
+      if (actors.tomori) {
+        actors.tomori.visible = !!activeMods.tomori_poem;
+        if (actors.tomori.visible) {
+          actors.tomori.x = 154;
+          actors.tomori.y = 162;
+          actors.tomori.flipX = false;
+          actors.tomori.animation = 'notebook';
+          actors.tomori.restAnimation = 'notebook';
+          actors.tomori.expression = 'shy';
+          actors.tomori.bubble = 'none';
+          actors.tomori.path = [];
+        }
+      }
+      if (actors.taki) {
+        actors.taki.visible = !!activeMods.taki_backup;
+        if (actors.taki.visible) {
+          actors.taki.x = 258;
+          actors.taki.y = 146;
+          actors.taki.flipX = true;
+          actors.taki.animation = 'idle';
+          actors.taki.restAnimation = 'idle';
+          actors.taki.expression = 'annoyed';
+          actors.taki.bubble = 'none';
+          actors.taki.path = [];
         }
       }
     }
@@ -368,12 +394,32 @@
         );
       }
 
+      if (step.type === 'actBanner' && step.actId === 'act2' && activeMods.taki_backup && actors.taki) {
+        interruptQueue.push(
+          { type: 'move', actor: 'taki', x: 242, y: 146, speed: 72, wait: true, rawActor: true },
+          { type: 'fx', sfx: 'drum_fill', shake: 4 },
+          { type: 'pose', actor: 'taki', flipX: true, anim: 'glare', expr: 'glare', bubble: 'anger', rawActor: true },
+          { type: 'say', speaker: 'taki', text: '「喂、豐川祥子！你剛才說『隨你們喜歡』是什麼意思啊？！蛤？！」', rawSpeaker: true },
+          { type: 'pose', actor: 'taki', flipX: true, anim: 'drumsticks', expr: 'annoyed', bubble: 'none', rawActor: true }
+        );
+      }
+
       if (step.type === 'actBanner' && step.actId === 'act3' && activeMods.anon_stream && actors.anon) {
         interruptQueue.push(
           { type: 'move', actor: 'anon', x: 218, y: 158, speed: 68, wait: true, rawActor: true },
           { type: 'pose', actor: 'anon', flipX: true, anim: 'selfie', expr: 'wink', bubble: 'none', rawActor: true },
           { type: 'say', speaker: 'anon', text: '「各位直播觀眾快看！！爽世跟小祥的氣氛突然進入最高潮啦☆ 趕快按讚訂閱！」', rawSpeaker: true },
           { type: 'pose', actor: 'anon', flipX: true, anim: 'stream', expr: 'cheerful', rawActor: true }
+        );
+      }
+
+      if (step.type === 'actBanner' && step.actId === 'act3' && activeMods.tomori_poem && actors.tomori) {
+        interruptQueue.push(
+          { type: 'move', actor: 'tomori', x: 174, y: 162, speed: 60, wait: true, rawActor: true },
+          { type: 'fx', sfx: 'poem_chime', shake: 0 },
+          { type: 'pose', actor: 'tomori', flipX: false, anim: 'sing', expr: 'recite', bubble: 'none', rawActor: true },
+          { type: 'say', speaker: 'tomori', text: '「……對不起，我不知道怎麼說才好……但是，就算迷路了，我也想跟大家一起前進……（遞出創可貼）」', rawSpeaker: true },
+          { type: 'pose', actor: 'tomori', flipX: false, anim: 'bandaid', expr: 'earnest', bubble: 'none', rawActor: true }
         );
       }
     }
@@ -670,6 +716,56 @@
           actors.soyo.bubble = 'exclamation';
           addShout('為什麼演奏春日影?!', actors.soyo.x, actors.soyo.y - 40, '#f5d873');
         }
+      } else if (actionId === 'mygo_assemble') {
+        if (Audio) {
+          Audio.playSfx('drum_fill');
+          Audio.playSfx('guitar_strum');
+          Audio.setBgm('haruhikage_8bit');
+        }
+        shakeMag = Math.max(shakeMag, 5);
+        if (actors.raana) {
+          actors.raana.visible = true;
+          actors.raana.x = 116;
+          actors.raana.y = 152;
+          actors.raana.flipX = false;
+          actors.raana.animation = 'guitar';
+          actors.raana.restAnimation = 'guitar';
+          actors.raana.expression = 'play';
+          actors.raana.path = [];
+        }
+        if (actors.tomori) {
+          actors.tomori.visible = true;
+          actors.tomori.x = 164;
+          actors.tomori.y = 162;
+          actors.tomori.flipX = false;
+          actors.tomori.animation = 'bandaid';
+          actors.tomori.restAnimation = 'bandaid';
+          actors.tomori.expression = 'earnest';
+          actors.tomori.path = [];
+          addShout('一輩子組樂團!', actors.tomori.x, actors.tomori.y - 40, '#77bbdd');
+        }
+        if (actors.anon) {
+          actors.anon.visible = true;
+          actors.anon.x = 248;
+          actors.anon.y = 158;
+          actors.anon.flipX = true;
+          actors.anon.animation = 'selfie';
+          actors.anon.restAnimation = 'selfie';
+          actors.anon.expression = 'wink';
+          actors.anon.path = [];
+        }
+        if (actors.taki) {
+          actors.taki.visible = true;
+          actors.taki.x = 262;
+          actors.taki.y = 146;
+          actors.taki.flipX = true;
+          actors.taki.animation = 'drumsticks';
+          actors.taki.restAnimation = 'drumsticks';
+          actors.taki.expression = 'glare';
+          actors.taki.path = [];
+          addShout('蛤?! 別想逃!', actors.taki.x, actors.taki.y - 40, '#8b77e8');
+        }
+        addShout('MyGO!!!!! 集結!!', 196, 36, '#ffe066');
       }
 
       emit('onStateChange', getSnapshot());

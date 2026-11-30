@@ -59,6 +59,20 @@
       icon: '💼',
       desc: '整場撕心裂肺的樂團決裂，全部自動翻譯成社畜 HR 離職面談術語。',
       chaosWeight: 24
+    },
+    {
+      id: 'tomori_poem',
+      name: '高松燈亂入朗誦詩歌',
+      icon: '📓',
+      desc: '燈抱著筆記本與創可貼走進廣場，突然朗誦超現實歌詞試圖治癒所有人。',
+      chaosWeight: 24
+    },
+    {
+      id: 'taki_backup',
+      name: '椎名立希護駕開嗆',
+      icon: '🥁',
+      desc: '立希衝進現場替燈與爽世護航：「蛤？你這態度什麼意思！」一秒升級團體大亂鬥。',
+      chaosWeight: 26
     }
   ];
 
@@ -67,7 +81,8 @@
     { id: 'cucumber_rain', label: '🥒 天降小黃瓜', chaosAdd: 18 },
     { id: 'tram_rush', label: '🚃 荒川線電車誤入', chaosAdd: 28 },
     { id: 'manual_lightning', label: '⚡ 導演手動劈雷', chaosAdd: 16 },
-    { id: 'surprise_haruhikage', label: '🎸 突襲播春日影', chaosAdd: 20 }
+    { id: 'surprise_haruhikage', label: '🎸 突襲播春日影', chaosAdd: 20 },
+    { id: 'mygo_assemble', label: '🌟 MyGO 全員集結', chaosAdd: 25 }
   ];
 
   var DANMAKU_POOL = [
@@ -81,7 +96,10 @@
     'ANON TOKYO 獨家現場直擊☆',
     '前方高能預警！！！',
     '這可以免費看嗎？？',
-    '草 現場氣氛也太窒息了吧'
+    '草 現場氣氛也太窒息了吧',
+    '燈皇開始念詩了！！',
+    '立希衝上去了！別打架啊！',
+    '這裡是 MyGO 全員見面會嗎'
   ];
 
   var ENDINGS = {
@@ -138,6 +156,24 @@
       title: '🎬 都電荒川線：飛鳥山強制終點站',
       subtitle: 'ARAKAWA LINE EXPRESS',
       review: '正當氣氛降到冰點時，都電荒川線電車鳴笛直接橫穿公園廣場，用物理撞擊幫所有人強制冷靜下來。'
+    },
+    poetry_therapy: {
+      id: 'poetry_therapy',
+      title: '🎬 飛鳥山心靈朗誦會',
+      subtitle: 'TOMORI POETRY THERAPY',
+      review: '高松燈翻開筆記本遞出創可貼，在夜色下朗誦迷子之詩，意外把沉重的修羅場淨化成詩歌朗讀會。'
+    },
+    taki_brawl: {
+      id: 'taki_brawl',
+      title: '🎬 飛鳥山團體辯論大亂鬥',
+      subtitle: 'TAKI VS SAKIKO SHOWDOWN',
+      review: '椎名立希一句「蛤？！」直接進場護駕開嗆，1v1 的胃痛談判當場變成全校聯合對質大會。'
+    },
+    mygo_reunion: {
+      id: 'mygo_reunion',
+      title: '🎬 隱藏結局：迷子全員・飛鳥山大合照',
+      subtitle: 'TRUE MYGO!!!!! ENSEMBLE',
+      review: '燈、愛音、樂奈、立希、爽世五人竟在飛鳥山齊聚！連祥子與睦都被捲進〈迷星叫〉的熱鬧大合照裡。'
     }
   };
 
@@ -268,7 +304,12 @@
     }
 
     var chosen = null;
-    if (chaos >= 95 || activeKeys.length >= 4) {
+    var allFourMygo = !!(tags.anon_stream && tags.raana_guitar && tags.tomori_poem && tags.taki_backup);
+    var pureMygoEnsemble = (tags.mygo_assemble || allFourMygo) && !tags.tram_rush && !tags.gravity_kneel && !tags.variety_show;
+
+    if (pureMygoEnsemble) {
+      chosen = ENDINGS.mygo_reunion;
+    } else if (chaos >= 95 || activeKeys.length >= 5) {
       chosen = ENDINGS.incomprehensible;
     } else if (tags.anon_stream && tags.raana_guitar) {
       chosen = ENDINGS.unplugged_live;
@@ -284,6 +325,12 @@
       chosen = ENDINGS.role_reversal;
     } else if (tags.corporate_filter) {
       chosen = ENDINGS.hr_exit_interview;
+    } else if (tags.mygo_assemble || allFourMygo) {
+      chosen = ENDINGS.mygo_reunion;
+    } else if (tags.taki_backup) {
+      chosen = ENDINGS.taki_brawl;
+    } else if (tags.tomori_poem) {
+      chosen = ENDINGS.poetry_therapy;
     } else if (tags.anon_stream) {
       chosen = ENDINGS.variety_disaster;
     } else if (tags.raana_guitar || tags.surprise_haruhikage) {

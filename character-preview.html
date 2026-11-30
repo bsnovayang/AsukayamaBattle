@@ -447,18 +447,20 @@
   <script src="js/characters/mutsumi.js"></script>
   <script src="js/characters/anon.js"></script>
   <script src="js/characters/raana.js"></script>
+  <script src="js/characters/tomori.js"></script>
+  <script src="js/characters/taki.js"></script>
   <script>
     (function () {
       'use strict';
 
       var PR = window.Asukayama.PixelRenderer;
       var Characters = window.Asukayama.Characters;
-      var charOrder = ['soyo', 'sakiko', 'mutsumi', 'anon', 'raana'].filter(function (id) { return !!Characters[id]; });
+      var charOrder = ['soyo', 'sakiko', 'mutsumi', 'anon', 'raana', 'tomori', 'taki'].filter(function (id) { return !!Characters[id]; });
 
       var state = {
-        charId: Characters.raana ? 'raana' : (Characters.anon ? 'anon' : charOrder[0]),
+        charId: Characters.tomori ? 'tomori' : (Characters.raana ? 'raana' : charOrder[0]),
         animation: 'idle',
-        expression: 'cat',
+        expression: Characters.tomori ? 'shy' : 'cat',
         palette: 'winter',
         bubble: 'none',
         bg: 'asukayama',
@@ -710,6 +712,40 @@
           } else if (poseKey === 'leave') {
             state.expression = 'bored';
             state.bubble = 'dots';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          }
+        } else if (ch.id === 'tomori') {
+          if (poseKey === 'notebook') {
+            state.expression = 'shy';
+            state.bubble = 'none';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'bandaid') {
+            state.expression = 'earnest';
+            state.bubble = 'none';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'sing') {
+            state.expression = 'recite';
+            state.bubble = 'none';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          }
+        } else if (ch.id === 'taki') {
+          if (poseKey === 'glare') {
+            state.expression = 'glare';
+            state.bubble = 'anger';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'drumsticks') {
+            state.expression = 'serious';
+            state.bubble = 'none';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'fluster') {
+            state.expression = 'fluster';
+            state.bubble = 'sweat';
             syncActiveButtons('#expressionButtons button', 'expr', state.expression);
             syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
           }

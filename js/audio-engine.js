@@ -140,6 +140,10 @@
       playTone((650 + jitter * 1.1) * scale, 0.045, 'triangle', 0.17, sfxGain);
     } else if (charId === 'raana') {
       playTone((585 + jitter * 0.8) * scale, 0.045, 'triangle', 0.15, sfxGain);
+    } else if (charId === 'tomori') {
+      playTone((495 + jitter * 0.6) * scale, 0.055, 'sine', 0.16, sfxGain);
+    } else if (charId === 'taki') {
+      playTone((390 + jitter * 0.7) * scale, 0.045, 'square', 0.10, sfxGain);
     } else {
       playTone(250 + jitter * 0.3, 0.035, 'triangle', 0.08, sfxGain);
     }
@@ -196,6 +200,19 @@
       });
     } else if (type === 'boing') {
       playTone(190, 0.22, 'triangle', 0.22, sfxGain, 640);
+    } else if (type === 'drum_fill') {
+      [220, 165, 120].forEach(function (f, i) {
+        setTimeout(function () {
+          playNoise(0.045, 1400 - i * 250, 0.32);
+          playTone(f, 0.09, 'triangle', 0.2, sfxGain, f * 0.65);
+        }, i * 85);
+      });
+    } else if (type === 'poem_chime') {
+      [523, 659, 784].forEach(function (f, i) {
+        setTimeout(function () {
+          playTone(f, 0.24, 'sine', 0.14, sfxGain);
+        }, i * 110);
+      });
     }
   }
 

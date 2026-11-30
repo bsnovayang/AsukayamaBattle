@@ -278,6 +278,10 @@
             <button class="char-btn active" data-actor="soyo"><span class="dot" style="background:#f5d873"></span>爽世</button>
             <button class="char-btn" data-actor="sakiko"><span class="dot" style="background:#7ab3ff"></span>祥子</button>
             <button class="char-btn" data-actor="mutsumi"><span class="dot" style="background:#8cd49e"></span>睦</button>
+            <button class="char-btn" data-actor="anon"><span class="dot" style="background:#ff85a8"></span>愛音</button>
+            <button class="char-btn" data-actor="raana"><span class="dot" style="background:#78e06c"></span>樂奈</button>
+            <button class="char-btn" data-actor="tomori"><span class="dot" style="background:#77bbdd"></span>燈</button>
+            <button class="char-btn" data-actor="taki"><span class="dot" style="background:#8b77e8"></span>立希</button>
           </div>
         </div>
 
@@ -288,6 +292,7 @@
             <button data-preset="kneel">2. 飛鳥山名場面（下跪挽留）</button>
             <button data-preset="elevation">3. 高低差展示（石階與上層步道）</button>
             <button data-preset="aftermath">4. 散場離去（上層遠眺）</button>
+            <button data-preset="mygo_all">5. MyGO 全員集結（7人大合照）</button>
           </div>
         </div>
 
@@ -340,6 +345,10 @@
   <script src="js/characters/soyo.js"></script>
   <script src="js/characters/sakiko.js"></script>
   <script src="js/characters/mutsumi.js"></script>
+  <script src="js/characters/anon.js"></script>
+  <script src="js/characters/raana.js"></script>
+  <script src="js/characters/tomori.js"></script>
+  <script src="js/characters/taki.js"></script>
   <script src="js/stage-asukayama.js"></script>
   <script>
     (function () {
@@ -410,8 +419,74 @@
           path: [],
           showOutline: true,
           showFloorSpot: false
+        },
+        anon: {
+          id: 'anon',
+          charDef: Chars.anon,
+          x: 248,
+          y: 158,
+          flipX: true,
+          animation: 'stream',
+          baseAnimation: 'stream',
+          frameIndex: 0,
+          expression: 'cheerful',
+          palette: 'summer',
+          bubble: 'none',
+          path: [],
+          showOutline: true,
+          showFloorSpot: false
+        },
+        raana: {
+          id: 'raana',
+          charDef: Chars.raana,
+          x: 108,
+          y: 148,
+          flipX: false,
+          animation: 'parfait',
+          baseAnimation: 'parfait',
+          frameIndex: 0,
+          expression: 'munch',
+          palette: 'casual',
+          bubble: 'none',
+          path: [],
+          showOutline: true,
+          showFloorSpot: false
+        },
+        tomori: {
+          id: 'tomori',
+          charDef: Chars.tomori,
+          x: 154,
+          y: 162,
+          flipX: false,
+          animation: 'notebook',
+          baseAnimation: 'notebook',
+          frameIndex: 0,
+          expression: 'shy',
+          palette: 'summer',
+          bubble: 'none',
+          path: [],
+          showOutline: true,
+          showFloorSpot: false
+        },
+        taki: {
+          id: 'taki',
+          charDef: Chars.taki,
+          x: 258,
+          y: 146,
+          flipX: true,
+          animation: 'idle',
+          baseAnimation: 'idle',
+          frameIndex: 0,
+          expression: 'annoyed',
+          palette: 'summer',
+          bubble: 'none',
+          path: [],
+          showOutline: true,
+          showFloorSpot: false
         }
       };
+
+      var actorOrder = ['soyo', 'sakiko', 'mutsumi', 'anon', 'raana', 'tomori', 'taki'];
 
       var state = {
         selectedId: 'soyo',
@@ -426,15 +501,21 @@
       };
 
       function applyUniformMode() {
-        if (state.uniformMode === 'ep8') {
-          actors.soyo.palette = 'winter';
-          actors.mutsumi.palette = 'winter';
-          actors.sakiko.palette = 'summer';
-        } else {
-          actors.soyo.palette = state.uniformMode;
-          actors.mutsumi.palette = state.uniformMode;
-          actors.sakiko.palette = state.uniformMode;
-        }
+        actorOrder.forEach(function (id) {
+          var a = actors[id];
+          if (!a) return;
+          if (state.uniformMode === 'ep8') {
+            if (id === 'raana') a.palette = 'casual';
+            else if (id === 'sakiko' || id === 'anon' || id === 'tomori' || id === 'taki') a.palette = 'summer';
+            else a.palette = 'winter';
+          } else {
+            if (id === 'raana') {
+              a.palette = (state.uniformMode === 'winter') ? 'school' : 'casual';
+            } else {
+              a.palette = state.uniformMode;
+            }
+          }
+        });
       }
 
       function applyPreset(name) {
@@ -442,18 +523,42 @@
           setActorPose('soyo', 184, 152, false, 'talk', 'anxious', 'none');
           setActorPose('mutsumi', 156, 150, false, 'idle', 'poker', 'dots');
           setActorPose('sakiko', 228, 148, true, 'idle', 'cold', 'none');
+          setActorPose('anon', 248, 158, true, 'stream', 'cheerful', 'none');
+          setActorPose('raana', 108, 148, false, 'parfait', 'munch', 'none');
+          setActorPose('tomori', 154, 162, false, 'notebook', 'shy', 'none');
+          setActorPose('taki', 258, 146, true, 'idle', 'annoyed', 'none');
         } else if (name === 'kneel') {
           setActorPose('soyo', 202, 150, false, 'kneel', 'desperate', 'sweat');
           setActorPose('sakiko', 226, 148, true, 'accuse', 'glare', 'anger');
           setActorPose('mutsumi', 142, 144, false, 'peek', 'troubled', 'dots');
+          setActorPose('anon', 246, 158, true, 'panic', 'panic', 'exclamation');
+          setActorPose('raana', 116, 152, false, 'guitar', 'play', 'none');
+          setActorPose('tomori', 170, 162, false, 'bandaid', 'earnest', 'none');
+          setActorPose('taki', 244, 146, true, 'glare', 'glare', 'anger');
         } else if (name === 'elevation') {
           setActorPose('sakiko', 268, 105, false, 'walk', 'cold', 'none');
           setActorPose('soyo', 250, 126, false, 'plead', 'desperate', 'exclamation');
           setActorPose('mutsumi', 176, 85, false, 'peek', 'troubled', 'dots');
+          setActorPose('anon', 214, 152, true, 'stream', 'cheerful', 'none');
+          setActorPose('raana', 116, 152, false, 'parfait', 'cat', 'none');
+          setActorPose('tomori', 142, 85, false, 'notebook', 'shy', 'none');
+          setActorPose('taki', 224, 85, true, 'drumsticks', 'annoyed', 'none');
         } else if (name === 'aftermath') {
           setActorPose('sakiko', 120, 85, true, 'turnaway', 'cold', 'none');
           setActorPose('soyo', 214, 150, false, 'breakdown', 'desperate', 'broken');
           setActorPose('mutsumi', 106, 146, false, 'lookdown', 'guilty', 'dots');
+          setActorPose('anon', 250, 158, true, 'selfie', 'sweat', 'sweat');
+          setActorPose('raana', 108, 148, false, 'leave', 'bored', 'dots');
+          setActorPose('tomori', 172, 160, false, 'sing', 'cry', 'none');
+          setActorPose('taki', 244, 146, true, 'fluster', 'fluster', 'sweat');
+        } else if (name === 'mygo_all') {
+          setActorPose('raana', 116, 152, false, 'guitar', 'play', 'none');
+          setActorPose('mutsumi', 140, 144, false, 'cucumber', 'poker', 'none');
+          setActorPose('tomori', 164, 162, false, 'bandaid', 'happy', 'none');
+          setActorPose('soyo', 192, 150, false, 'idle', 'gentle', 'none');
+          setActorPose('sakiko', 218, 148, true, 'idle', 'cold', 'dots');
+          setActorPose('anon', 246, 158, true, 'selfie', 'wink', 'none');
+          setActorPose('taki', 262, 146, true, 'drumsticks', 'serious', 'none');
         }
       }
 
@@ -636,7 +741,7 @@
       }
 
       var lastTime = 0;
-      var animTimers = { soyo: 0, sakiko: 0, mutsumi: 0 };
+      var animTimers = { soyo: 0, sakiko: 0, mutsumi: 0, anon: 0, raana: 0, tomori: 0, taki: 0 };
 
       function loop(timestamp) {
         if (!lastTime) lastTime = timestamp;
@@ -646,7 +751,7 @@
         state.tick += dt * 60;
         updateActors(dt);
 
-        var list = [actors.soyo, actors.sakiko, actors.mutsumi];
+        var list = actorOrder.map(function (id) { return actors[id]; });
         list.forEach(function (a) {
           var animDef = a.charDef.animations[a.animation] || a.charDef.animations.idle;
           animTimers[a.id] += dt;

@@ -131,6 +131,17 @@
       align-items: start;
     }
 
+    .main-grid.panel-collapsed {
+      grid-template-columns: minmax(0, 1fr);
+      max-width: 960px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .main-grid.panel-collapsed .console-col {
+      display: none;
+    }
+
     @media (max-width: 1000px) {
       .main-grid {
         grid-template-columns: 1fr;
@@ -363,11 +374,84 @@
       min-height: 3.1em;
     }
 
+    /* Quick Controls Bar (Always visible below dialogue) */
+    .quick-bar {
+      margin-top: 10px;
+      background: #101526;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .quick-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .quick-speed {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding-left: 6px;
+      border-left: 1px solid var(--border);
+    }
+
+    .quick-speed button.ctrl {
+      padding: 6px 8px;
+      font-size: 0.76rem;
+    }
+
+    .quick-meters {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: auto;
+    }
+
+    .quick-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: #0b0f1c;
+      border: 1px solid var(--border);
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .quick-chip.pain strong { color: var(--pain); }
+    .quick-chip.chaos strong { color: var(--chaos); }
+
     /* Right Console */
     .console-col {
       display: flex;
       flex-direction: column;
       gap: 13px;
+    }
+
+    .console-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .console-head-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.04em;
     }
 
     .panel-section h3 {
@@ -547,7 +631,7 @@
 
     .live-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 6px;
     }
 
@@ -748,14 +832,15 @@
           <input type="range" id="volumeSlider" min="0" max="100" value="55">
         </div>
         <div class="nav-links">
-          <button class="ctrl primary" id="openGalleryBtn" style="padding:5px 10px;">🎞️ 結局圖鑑 (<span id="galleryCount">0/9</span>)</button>
+          <button class="ctrl" id="headerTogglePanelBtn" style="padding:5px 10px;">⚙️ 導演面板</button>
+          <button class="ctrl primary" id="openGalleryBtn" style="padding:5px 10px;">🎞️ 結局圖鑑 (<span id="galleryCount">0/12</span>)</button>
           <a class="nav-link" href="character-preview.html">角色預覽</a>
           <a class="nav-link" href="asukayama-stage.html">舞台自由走動</a>
         </div>
       </div>
     </header>
 
-    <div class="main-grid">
+    <div class="main-grid panel-collapsed" id="mainGrid">
       <!-- Left: Theater Screen & Dialogue -->
       <section class="theater-col">
         <div class="stage-frame" id="stageFrame">
@@ -772,7 +857,7 @@
           <div class="overlay-layer start-overlay" id="startOverlay">
             <div class="clapper-card">
               <h2>🎬 飛鳥山之戰：失控導演</h2>
-              <p>可純欣賞動畫第 8 話完整正史演出，或在右側勾選魔改設定、演出途中按即時干預按鈕，讓情況從糟糕變得難以理解！</p>
+              <p>可純欣賞動畫第 8 話完整正史演出，或在演出途中按下方即時干預按鈕，也能展開「導演面板」自由疊加魔改設定，讓情況從糟糕變得難以理解！</p>
               <button class="action-btn" id="startActionBtn">ACTION! 開始演出</button>
             </div>
           </div>
@@ -807,7 +892,28 @@
             <span class="speaker-badge" id="speakerBadge">導演場記</span>
             <span class="dialogue-hint" id="dialogueHint">點擊畫面或按 Space 繼續 ▼</span>
           </div>
-          <div class="dialogue-text" id="dialogueText">按下「ACTION! 開始演出」或右側第一幕～第四幕按鈕即可開始；可先在右側勾選魔改設定！</div>
+          <div class="dialogue-text" id="dialogueText">按下「ACTION! 開始演出」即可開始；常用控制與即時干預位於下方，進階魔改設定可按「展開導演面板」！</div>
+        </div>
+
+        <!-- Always-visible Quick Controls Bar -->
+        <div class="quick-bar">
+          <div class="quick-group">
+            <button class="ctrl primary" id="playPauseBtn">▶ ACTION!</button>
+            <button class="ctrl" id="advanceBtn">⏭ 下一句</button>
+            <button class="ctrl" id="restartBtn">🔄 重拍</button>
+            <button class="ctrl" id="autoAdvBtn">自動推進：開</button>
+            <div class="quick-speed" id="speedButtons">
+              <button class="ctrl active" data-speed="1">1x</button>
+              <button class="ctrl" data-speed="1.5">1.5x</button>
+              <button class="ctrl" data-speed="2">2x</button>
+            </div>
+          </div>
+
+          <div class="quick-group quick-meters">
+            <span class="quick-chip pain" title="現場胃痛度">💔 <strong id="quickPainVal">0%</strong></span>
+            <span class="quick-chip chaos" title="難以理解度">🌀 <strong id="quickChaosVal">0%</strong></span>
+            <button class="ctrl primary" id="togglePanelBtn">⚙️ 展開導演面板</button>
+          </div>
         </div>
 
         <div class="live-bar">
@@ -819,24 +925,35 @@
         </div>
       </section>
 
-      <!-- Right: Director Console -->
+      <!-- Right: Director Console (Collapsed by default) -->
       <aside class="console-col">
-        <div class="panel-section">
-          <h3>🎬 場記拍板控制</h3>
-          <div class="btn-grid-2">
-            <button class="ctrl primary" id="playPauseBtn">▶ ACTION!</button>
-            <button class="ctrl" id="advanceBtn">⏭ 下一句</button>
-            <button class="ctrl" id="restartBtn">🔄 重頭重拍</button>
-            <button class="ctrl" id="autoAdvBtn">自動推進：開</button>
-          </div>
+        <div class="console-head">
+          <span class="console-head-title">🎛️ 導演進階面板</span>
+          <button class="ctrl" id="closePanelBtn" style="padding:4px 8px; font-size:0.75rem;">✕ 收合</button>
         </div>
 
         <div class="panel-section">
-          <h3>⏩ 演出倍速</h3>
-          <div class="btn-grid-3" id="speedButtons">
-            <button class="ctrl active" data-speed="1">1x 原速</button>
-            <button class="ctrl" data-speed="1.5">1.5x</button>
-            <button class="ctrl" data-speed="2">2x 快轉</button>
+          <div class="mod-header">
+            <h3>🌀 魔改劇本設定 (可自由疊加)</h3>
+            <div class="mod-quick">
+              <button class="ctrl" id="resetModsBtn">正史</button>
+              <button class="ctrl primary" id="allModsBtn">全開失控</button>
+            </div>
+          </div>
+          <div class="mod-list" id="modList"></div>
+        </div>
+
+        <div class="panel-section">
+          <h3>📊 現場情緒指標</h3>
+          <div class="meter-block">
+            <div class="meter-row">
+              <div class="meter-head"><span>💔 胃痛度</span><strong id="painVal">0%</strong></div>
+              <div class="meter-track"><div class="meter-fill pain" id="painBar"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head"><span>🌀 難以理解度</span><strong id="chaosVal">0%</strong></div>
+              <div class="meter-track"><div class="meter-fill chaos" id="chaosBar"></div></div>
+            </div>
           </div>
         </div>
 
@@ -855,6 +972,8 @@
             <button class="ctrl" data-cam="mutsumi">特寫：睦</button>
             <button class="ctrl" data-cam="anon">特寫：愛音</button>
             <button class="ctrl" data-cam="raana">特寫：樂奈</button>
+            <button class="ctrl" data-cam="tomori">特寫：燈</button>
+            <button class="ctrl" data-cam="taki">特寫：立希</button>
           </div>
         </div>
 
@@ -869,31 +988,6 @@
             <input type="checkbox" id="outlineCheck" checked> 顯示角色代表色描邊
           </label>
         </div>
-
-        <div class="panel-section">
-          <h3>📊 現場情緒指標</h3>
-          <div class="meter-block">
-            <div class="meter-row">
-              <div class="meter-head"><span>💔 胃痛度</span><strong id="painVal">0%</strong></div>
-              <div class="meter-track"><div class="meter-fill pain" id="painBar"></div></div>
-            </div>
-            <div class="meter-row">
-              <div class="meter-head"><span>🌀 難以理解度</span><strong id="chaosVal">0%</strong></div>
-              <div class="meter-track"><div class="meter-fill chaos" id="chaosBar"></div></div>
-            </div>
-          </div>
-        </div>
-
-        <div class="panel-section">
-          <div class="mod-header">
-            <h3>🌀 魔改劇本設定 (可自由疊加)</h3>
-            <div class="mod-quick">
-              <button class="ctrl" id="resetModsBtn">正史</button>
-              <button class="ctrl primary" id="allModsBtn">全開失控</button>
-            </div>
-          </div>
-          <div class="mod-list" id="modList"></div>
-        </div>
       </aside>
     </div>
   </div>
@@ -902,7 +996,7 @@
   <div class="modal-backdrop hidden" id="galleryModal">
     <div class="modal-box">
       <div class="modal-head">
-        <h2>🎞️ 導演作品集 — 飛鳥山結局海報圖鑑 (<span id="galleryModalCount">0/9</span>)</h2>
+        <h2>🎞️ 導演作品集 — 飛鳥山結局海報圖鑑 (<span id="galleryModalCount">0/12</span>)</h2>
         <button class="ctrl" id="closeGalleryBtn">✕ 關閉</button>
       </div>
       <div class="gallery-grid" id="galleryGrid"></div>
@@ -915,6 +1009,8 @@
   <script src="js/characters/mutsumi.js"></script>
   <script src="js/characters/anon.js"></script>
   <script src="js/characters/raana.js"></script>
+  <script src="js/characters/tomori.js"></script>
+  <script src="js/characters/taki.js"></script>
   <script src="js/stage-asukayama.js"></script>
   <script src="js/audio-engine.js"></script>
   <script src="js/chaos-mods.js"></script>
@@ -972,6 +1068,29 @@
       var painBarEl = document.getElementById('painBar');
       var chaosValEl = document.getElementById('chaosVal');
       var chaosBarEl = document.getElementById('chaosBar');
+      var quickPainValEl = document.getElementById('quickPainVal');
+      var quickChaosValEl = document.getElementById('quickChaosVal');
+
+      var mainGridEl = document.getElementById('mainGrid');
+      var togglePanelBtn = document.getElementById('togglePanelBtn');
+      var headerTogglePanelBtn = document.getElementById('headerTogglePanelBtn');
+      var closePanelBtn = document.getElementById('closePanelBtn');
+      var panelOpen = false;
+      var activeModCount = 0;
+
+      function updatePanelToggleLabels() {
+        var modSuffix = activeModCount > 0 ? (' (魔改 ' + activeModCount + ')') : '';
+        togglePanelBtn.textContent = panelOpen ? '✕ 收合導演面板' : ('⚙️ 展開導演面板' + modSuffix);
+        togglePanelBtn.classList.toggle('active', panelOpen);
+        headerTogglePanelBtn.textContent = panelOpen ? '✕ 收合面板' : ('⚙️ 導演面板' + modSuffix);
+        headerTogglePanelBtn.classList.toggle('active', panelOpen);
+      }
+
+      function setPanelOpen(open) {
+        panelOpen = !!open;
+        mainGridEl.classList.toggle('panel-collapsed', !panelOpen);
+        updatePanelToggleLabels();
+      }
 
       function syncActive(selector, attr, val) {
         document.querySelectorAll(selector).forEach(function (btn) {
@@ -1073,10 +1192,16 @@
           painBarEl.style.width = snap.pain + '%';
           chaosValEl.textContent = snap.chaos + '%';
           chaosBarEl.style.width = snap.chaos + '%';
+          quickPainValEl.textContent = snap.pain + '%';
+          quickChaosValEl.textContent = snap.chaos + '%';
+
+          var modsObj = snap.activeMods || {};
+          activeModCount = Object.keys(modsObj).filter(function (k) { return !!modsObj[k]; }).length;
+          updatePanelToggleLabels();
 
           var modeTag = snap.chaos > 0 ? '失控導演篇' : '正史篇';
           actBadgeEl.textContent = snap.status === 'idle' ? ('待機準備 · ' + modeTag) : snap.actLabel;
-          syncModCheckboxes(snap.activeMods || {});
+          syncModCheckboxes(modsObj);
         }
       });
 
@@ -1221,6 +1346,19 @@
 
       document.getElementById('outlineCheck').addEventListener('change', function (e) {
         engine.setShowOutline(e.target.checked);
+      });
+
+      togglePanelBtn.addEventListener('click', function () {
+        setPanelOpen(!panelOpen);
+        this.blur();
+      });
+      headerTogglePanelBtn.addEventListener('click', function () {
+        setPanelOpen(!panelOpen);
+        this.blur();
+      });
+      closePanelBtn.addEventListener('click', function () {
+        setPanelOpen(false);
+        this.blur();
       });
 
       // Audio controls
