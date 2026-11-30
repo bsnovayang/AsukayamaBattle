@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>飛鳥山之戰 — 角色像素風格預覽 (Step 1–2)</title>
+  <style>
+    :root {
+      --bg-page: #0d101b;
+      --bg-panel: #15192b;
+      --bg-card: #1c2238;
+      --border: #2c3554;
+      --accent: #6aa9ff;
+      --accent-soft: rgba(106, 169, 255, 0.16);
+      --gold: #f5c96b;
+      --text-main: #edf1fc;
+      --text-muted: #98a3c4;
+      --danger: #f06a78;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background: radial-gradient(circle at top, #171d33 0%, var(--bg-page) 65%);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(245, 216, 115, 0.14);
+      color: #f5d873;
+      border: 1px solid rgba(245, 216, 115, 0.4);
+      font-weight: 600;
+    }
+
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 0.9fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-card, .controls-card, .strip-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+
+    .stage-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      font-size: 0.82rem;
+    }
+
+    .toolbar-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      background: #090b13;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    canvas {
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      max-width: 100%;
+      height: auto;
+    }
+
+    .dialogue-box {
+      margin-top: 12px;
+      background: #0d1222;
+      border: 2px solid #495885;
+      box-shadow: inset 0 0 0 2px #1c2440;
+      border-radius: 6px;
+      padding: 12px 14px;
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .dialogue-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+    }
+
+    .speaker-tag {
+      background: #334d5e;
+      color: #f5d873;
+      padding: 2px 10px;
+      border-radius: 4px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      border: 1px solid #f5d873;
+    }
+
+    .pose-meta {
+      color: var(--text-muted);
+      font-size: 0.78rem;
+    }
+
+    .dialogue-text {
+      font-size: 0.96rem;
+      line-height: 1.55;
+      color: #f4f7ff;
+      letter-spacing: 0.02em;
+    }
+
+    .controls-card {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-section h2 {
+      margin: 0 0 8px;
+      font-size: 0.85rem;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .btn-grid.cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    button {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: background 0.14s, border-color 0.14s, transform 0.08s;
+      font-family: inherit;
+    }
+
+    button:hover {
+      background: #252d49;
+      border-color: #4f6094;
+    }
+
+    button:active {
+      transform: translateY(1px);
+    }
+
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    button.small {
+      padding: 4px 8px;
+      font-size: 0.76rem;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .check-row {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.82rem;
+      color: var(--text-main);
+    }
+
+    .check-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .strip-card h2 {
+      margin: 0 0 10px;
+      font-size: 0.9rem;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .strip-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .strip-wrap {
+      overflow-x: auto;
+      background: #0b0e18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .validation-status {
+      font-size: 0.78rem;
+      color: #7ee787;
+    }
+
+    .validation-status.error {
+      color: var(--danger);
+    }
+
+    .char-selector-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .char-selector-label {
+      font-size: 0.85rem;
+      color: var(--gold);
+      font-weight: 600;
+      margin-right: 4px;
+    }
+
+    .char-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 14px;
+      font-size: 0.86rem;
+    }
+
+    .char-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: inline-block;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>
+          飛鳥山之戰 — 角色像素風格預覽
+          <span class="badge" id="headerBadge">Step 2 · 豐川祥子 (32×36 二頭身像素)</span>
+        </h1>
+        <p id="headerSubtitle">純 JS Pixel Matrix 渲染預覽：可切換角色、動作、五官表情與冬／夏校服。</p>
+      </div>
+      <div id="validationStatus" class="validation-status">檢查精靈數據中...</div>
+    </header>
+
+    <div class="char-selector-bar" id="charSelectorBar">
+      <span class="char-selector-label">選擇預覽角色：</span>
+    </div>
+
+    <div class="workspace">
+      <!-- Left: Stage & Dialogue -->
+      <section class="stage-card">
+        <div class="stage-toolbar">
+          <div class="toolbar-group">
+            <span style="color: var(--text-muted);">背景：</span>
+            <button class="small active" data-bg="asukayama">飛鳥山夜景</button>
+            <button class="small" data-bg="dark">深色格線</button>
+            <button class="small" data-bg="light">淺色格線</button>
+          </div>
+          <div class="toolbar-group">
+            <span style="color: var(--text-muted);">縮放：</span>
+            <button class="small" data-scale="2">2x</button>
+            <button class="small" data-scale="4">4x</button>
+            <button class="small active" data-scale="5">5x</button>
+            <button class="small" data-scale="6">6x</button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="stageCanvas" width="480" height="320"></canvas>
+        </div>
+
+        <div class="dialogue-box">
+          <div class="dialogue-header">
+            <span class="speaker-tag" id="speakerTag">長崎爽世</span>
+            <span class="pose-meta" id="poseMeta">待機 · 溫柔假面 · 冬季藏青水手服</span>
+          </div>
+          <div class="dialogue-text" id="dialogueText"></div>
+        </div>
+      </section>
+
+      <!-- Right: Director / Preview Controls -->
+      <aside class="controls-card">
+        <div class="control-section">
+          <h2>動作姿態 (Animation)</h2>
+          <div class="btn-grid" id="poseButtons"></div>
+        </div>
+
+        <div class="control-section">
+          <h2>五官表情 (Expression Overlay)</h2>
+          <div class="btn-grid" id="expressionButtons"></div>
+        </div>
+
+        <div class="control-section">
+          <h2>校服切換 (Uniform)</h2>
+          <div class="btn-grid" id="paletteButtons"></div>
+        </div>
+
+        <div class="control-section">
+          <h2>情緒氣泡 (Emotion Bubble)</h2>
+          <div class="btn-grid cols-3" id="bubbleButtons">
+            <button class="active" data-bubble="none">無</button>
+            <button data-bubble="dots">... 沉默</button>
+            <button data-bubble="exclamation">! 震驚</button>
+            <button data-bubble="sweat">💧 冒汗</button>
+            <button data-bubble="anger">💢 怒氣</button>
+            <button data-bubble="broken">💔 心碎</button>
+          </div>
+        </div>
+
+        <div class="control-section">
+          <h2>播放與風格開關</h2>
+          <div class="btn-grid cols-3" style="margin-bottom: 8px;">
+            <button id="togglePlayBtn" class="active">⏸ 暫停</button>
+            <button id="stepFrameBtn">⏭ 單幀切換</button>
+            <button id="flipBtn">⇄ 左右翻轉</button>
+          </div>
+          <div class="slider-row" style="margin-bottom: 8px;">
+            <span>FPS: <strong id="fpsValue">2</strong></span>
+            <input id="fpsSlider" type="range" min="1" max="12" value="2">
+          </div>
+          <div class="check-row">
+            <label><input type="checkbox" id="showOutlineCheck" checked> <span id="outlineLabel">角色代表色描邊（外框光暈）</span></label>
+            <label><input type="checkbox" id="showFloorSpotCheck" checked> 舞台色光腳底圓盤</label>
+            <label><input type="checkbox" id="showShadowCheck" checked> 顯示地面陰影</label>
+            <label><input type="checkbox" id="showGridCheck"> 顯示 32×36 像素格線</label>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom: Full Silhouette Strip -->
+    <section class="strip-card">
+      <h2>
+        全動作輪廓一覽 (3x 比例並列檢視)
+        <span class="strip-hint">點擊下方任一動作可直接切換預覽</span>
+      </h2>
+      <div class="strip-wrap">
+        <canvas id="stripCanvas" width="960" height="156"></canvas>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/pixel-renderer.js"></script>
+  <script src="js/characters/soyo.js"></script>
+  <script src="js/characters/sakiko.js"></script>
+  <script src="js/characters/mutsumi.js"></script>
+  <script src="js/characters/anon.js"></script>
+  <script src="js/characters/raana.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var PR = window.Asukayama.PixelRenderer;
+      var Characters = window.Asukayama.Characters;
+      var charOrder = ['soyo', 'sakiko', 'mutsumi', 'anon', 'raana'].filter(function (id) { return !!Characters[id]; });
+
+      var state = {
+        charId: Characters.raana ? 'raana' : (Characters.anon ? 'anon' : charOrder[0]),
+        animation: 'idle',
+        expression: 'cat',
+        palette: 'winter',
+        bubble: 'none',
+        bg: 'asukayama',
+        scale: 5,
+        flipX: false,
+        playing: true,
+        frameIndex: 0,
+        fps: 2,
+        showOutline: true,
+        showFloorSpot: true,
+        showGrid: false,
+        showShadow: true,
+        tick: 0
+      };
+
+      function getCurrentChar() {
+        return Characters[state.charId];
+      }
+
+      var stageCanvas = document.getElementById('stageCanvas');
+      var stageCtx = stageCanvas.getContext('2d');
+      var stripCanvas = document.getElementById('stripCanvas');
+      var stripCtx = stripCanvas.getContext('2d');
+
+      var headerBadgeEl = document.getElementById('headerBadge');
+      var headerSubtitleEl = document.getElementById('headerSubtitle');
+      var charSelectorBarEl = document.getElementById('charSelectorBar');
+      var speakerTagEl = document.getElementById('speakerTag');
+      var dialogueTextEl = document.getElementById('dialogueText');
+      var poseMetaEl = document.getElementById('poseMeta');
+      var fpsSlider = document.getElementById('fpsSlider');
+      var fpsValue = document.getElementById('fpsValue');
+      var validationEl = document.getElementById('validationStatus');
+      var poseButtonsEl = document.getElementById('poseButtons');
+      var exprButtonsEl = document.getElementById('expressionButtons');
+      var paletteButtonsEl = document.getElementById('paletteButtons');
+
+      var typewriterTimer = null;
+
+      function syncActiveButtons(selector, dataKey, value) {
+        var buttons = document.querySelectorAll(selector);
+        buttons.forEach(function (b) {
+          b.classList.toggle('active', b.dataset[dataKey] === value);
+        });
+      }
+
+      // 1. Validate all loaded characters
+      function validateAllCharacters() {
+        var allErrors = [];
+        charOrder.forEach(function (id) {
+          var res = PR.validateCharacter(Characters[id]);
+          if (!res.valid) {
+            allErrors = allErrors.concat(res.errors.map(function (err) { return '[' + id + '] ' + err; }));
+          }
+        });
+        if (allErrors.length === 0) {
+          validationEl.classList.remove('error');
+          validationEl.textContent = '✓ 已載入 ' + charOrder.length + ' 名角色，精靈校驗全部通過 (32×36)';
+        } else {
+          validationEl.classList.add('error');
+          validationEl.textContent = '✗ 精靈錯誤: ' + allErrors[0];
+          console.error(allErrors);
+        }
+      }
+
+      // 2. Build character selector buttons
+      charOrder.forEach(function (id) {
+        var c = Characters[id];
+        var btn = document.createElement('button');
+        btn.className = 'char-btn';
+        btn.dataset.char = id;
+        var dot = document.createElement('span');
+        dot.className = 'char-dot';
+        dot.style.background = c.imageColor || '#6aa9ff';
+        btn.appendChild(dot);
+        btn.appendChild(document.createTextNode(c.name));
+        btn.addEventListener('click', function () {
+          selectCharacter(id);
+        });
+        charSelectorBarEl.appendChild(btn);
+      });
+
+      function rebuildCharacterControls() {
+        var ch = getCurrentChar();
+        var animKeys = Object.keys(ch.animations);
+        var exprKeys = Object.keys(ch.expressions);
+        var palKeys = Object.keys(ch.palettes);
+
+        headerBadgeEl.textContent = ch.name + ' (' + ch.width + '×' + ch.height + ' 二頭身像素)';
+        headerBadgeEl.style.color = ch.imageColor;
+        headerBadgeEl.style.borderColor = ch.imageColor;
+        headerSubtitleEl.textContent = ch.subtitle + ' · 支援動作、表情、冬／夏校服與代表色外框預覽';
+
+        speakerTagEl.textContent = ch.name;
+        speakerTagEl.style.background = ch.tagBg || '#2b4570';
+        speakerTagEl.style.color = ch.imageColor || '#eef5ff';
+        speakerTagEl.style.borderColor = ch.imageColor || '#5982c4';
+
+        // Pose buttons
+        poseButtonsEl.innerHTML = '';
+        animKeys.forEach(function (key) {
+          var btn = document.createElement('button');
+          btn.textContent = ch.animations[key].label;
+          btn.dataset.pose = key;
+          if (key === state.animation) btn.classList.add('active');
+          btn.addEventListener('click', function () {
+            selectPose(key);
+          });
+          poseButtonsEl.appendChild(btn);
+        });
+
+        // Expression buttons
+        exprButtonsEl.innerHTML = '';
+        exprKeys.forEach(function (key) {
+          var btn = document.createElement('button');
+          btn.textContent = ch.expressionLabels[key] || key;
+          btn.dataset.expr = key;
+          if (key === state.expression) btn.classList.add('active');
+          btn.addEventListener('click', function () {
+            state.expression = key;
+            syncActiveButtons('#expressionButtons button', 'expr', key);
+            updateMeta();
+            renderStrip();
+          });
+          exprButtonsEl.appendChild(btn);
+        });
+
+        // Palette buttons
+        paletteButtonsEl.innerHTML = '';
+        palKeys.forEach(function (key) {
+          var btn = document.createElement('button');
+          btn.textContent = (ch.paletteLabels && ch.paletteLabels[key]) || key;
+          btn.dataset.palette = key;
+          if (key === state.palette) btn.classList.add('active');
+          btn.addEventListener('click', function () {
+            state.palette = key;
+            syncActiveButtons('#paletteButtons button', 'palette', key);
+            updateMeta();
+            renderStrip();
+          });
+          paletteButtonsEl.appendChild(btn);
+        });
+      }
+
+      function selectCharacter(charId) {
+        state.charId = charId;
+        var ch = getCurrentChar();
+        var animKeys = Object.keys(ch.animations);
+        var exprKeys = Object.keys(ch.expressions);
+        state.animation = animKeys[0];
+        state.expression = exprKeys[0];
+        state.palette = ch.defaultPalette || 'winter';
+        state.bubble = 'none';
+        state.frameIndex = 0;
+        state.fps = ch.animations[state.animation].fps;
+        fpsSlider.value = state.fps;
+        fpsValue.textContent = state.fps;
+
+        syncActiveButtons('#charSelectorBar button', 'char', charId);
+        syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+        rebuildCharacterControls();
+        updateMeta();
+        startTypewriter((ch.sampleLines && ch.sampleLines[state.animation]) || '');
+        renderStrip();
+      }
+
+      function selectPose(poseKey) {
+        var ch = getCurrentChar();
+        state.animation = poseKey;
+        state.frameIndex = 0;
+        state.fps = ch.animations[poseKey].fps;
+        fpsSlider.value = state.fps;
+        fpsValue.textContent = state.fps;
+
+        if (ch.id === 'soyo') {
+          if (poseKey === 'kneel' && state.expression === 'gentle') {
+            state.expression = 'desperate';
+            state.bubble = 'sweat';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'breakdown') {
+            state.expression = 'desperate';
+            state.bubble = 'broken';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          }
+        } else if (ch.id === 'sakiko') {
+          if (poseKey === 'accuse') {
+            state.expression = 'glare';
+            state.bubble = 'anger';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'shakeoff') {
+            state.expression = 'disgust';
+            state.bubble = 'exclamation';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'turnaway') {
+            state.expression = 'cold';
+            state.bubble = 'dots';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          }
+        } else if (ch.id === 'mutsumi') {
+          if (poseKey === 'peek') {
+            state.expression = 'troubled';
+            state.bubble = 'dots';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'lookdown') {
+            state.expression = 'guilty';
+            state.bubble = 'dots';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'cucumber') {
+            state.expression = 'poker';
+            state.bubble = 'none';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          }
+        } else if (ch.id === 'anon') {
+          if (poseKey === 'stream') {
+            state.expression = 'cheerful';
+            state.bubble = 'none';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'selfie') {
+            state.expression = 'wink';
+            state.bubble = 'none';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'panic') {
+            state.expression = 'panic';
+            state.bubble = 'exclamation';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          }
+        } else if (ch.id === 'raana') {
+          if (poseKey === 'guitar') {
+            state.expression = 'play';
+            state.bubble = 'none';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'parfait') {
+            state.expression = 'munch';
+            state.bubble = 'none';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          } else if (poseKey === 'leave') {
+            state.expression = 'bored';
+            state.bubble = 'dots';
+            syncActiveButtons('#expressionButtons button', 'expr', state.expression);
+            syncActiveButtons('#bubbleButtons button', 'bubble', state.bubble);
+          }
+        }
+
+        syncActiveButtons('#poseButtons button', 'pose', poseKey);
+        updateMeta();
+        startTypewriter((ch.sampleLines && ch.sampleLines[poseKey]) || '');
+        renderStrip();
+      }
+
+      function updateMeta() {
+        var ch = getCurrentChar();
+        var poseLabel = ch.animations[state.animation].label;
+        var exprLabel = ch.expressionLabels[state.expression] || state.expression;
+        var uniformLabel = (ch.paletteLabels && ch.paletteLabels[state.palette]) || state.palette;
+        poseMetaEl.textContent = poseLabel + ' · ' + exprLabel + ' · ' + uniformLabel;
+      }
+
+      function startTypewriter(fullText) {
+        if (typewriterTimer) clearInterval(typewriterTimer);
+        dialogueTextEl.textContent = '';
+        if (!fullText) return;
+        var idx = 0;
+        typewriterTimer = setInterval(function () {
+          idx += 1;
+          dialogueTextEl.textContent = fullText.slice(0, idx);
+          if (idx >= fullText.length) {
+            clearInterval(typewriterTimer);
+            typewriterTimer = null;
+          }
+        }, 28);
+      }
+
+      // Wire toolbar & panel controls
+      document.querySelectorAll('[data-bg]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.bg = btn.dataset.bg;
+          syncActiveButtons('[data-bg]', 'bg', state.bg);
+        });
+      });
+
+      document.querySelectorAll('[data-scale]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.scale = parseInt(btn.dataset.scale, 10);
+          syncActiveButtons('[data-scale]', 'scale', String(state.scale));
+        });
+      });
+
+      document.querySelectorAll('[data-bubble]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.bubble = btn.dataset.bubble;
+          syncActiveButtons('[data-bubble]', 'bubble', state.bubble);
+        });
+      });
+
+      var togglePlayBtn = document.getElementById('togglePlayBtn');
+      togglePlayBtn.addEventListener('click', function () {
+        state.playing = !state.playing;
+        togglePlayBtn.textContent = state.playing ? '⏸ 暫停' : '▶ 播放';
+        togglePlayBtn.classList.toggle('active', state.playing);
+      });
+
+      document.getElementById('stepFrameBtn').addEventListener('click', function () {
+        state.playing = false;
+        togglePlayBtn.textContent = '▶ 播放';
+        togglePlayBtn.classList.remove('active');
+        var ch = getCurrentChar();
+        var frames = ch.animations[state.animation].frames;
+        state.frameIndex = (state.frameIndex + 1) % frames.length;
+      });
+
+      var flipBtn = document.getElementById('flipBtn');
+      flipBtn.addEventListener('click', function () {
+        state.flipX = !state.flipX;
+        flipBtn.classList.toggle('active', state.flipX);
+      });
+
+      fpsSlider.addEventListener('input', function () {
+        state.fps = parseInt(fpsSlider.value, 10);
+        fpsValue.textContent = state.fps;
+      });
+
+      document.getElementById('showOutlineCheck').addEventListener('change', function (e) {
+        state.showOutline = e.target.checked;
+        renderStrip();
+      });
+
+      document.getElementById('showFloorSpotCheck').addEventListener('change', function (e) {
+        state.showFloorSpot = e.target.checked;
+      });
+
+      document.getElementById('showGridCheck').addEventListener('change', function (e) {
+        state.showGrid = e.target.checked;
+      });
+
+      document.getElementById('showShadowCheck').addEventListener('change', function (e) {
+        state.showShadow = e.target.checked;
+      });
+
+      // Procedural pixel-art Asukayama night test background
+      function drawAsukayamaBackdrop(ctx, w, h, groundY) {
+        ctx.imageSmoothingEnabled = false;
+
+        var skyColors = ['#0c1021', '#111730', '#161f3f', '#1d2952', '#263464'];
+        var bandH = Math.ceil(groundY / skyColors.length);
+        for (var i = 0; i < skyColors.length; i++) {
+          ctx.fillStyle = skyColors[i];
+          ctx.fillRect(0, i * bandH, w, bandH);
+        }
+
+        var stars = [[42, 24], [110, 44], [184, 18], [268, 36], [340, 22], [418, 48], [452, 20]];
+        ctx.fillStyle = '#c8d6ff';
+        for (var s = 0; s < stars.length; s++) {
+          ctx.fillRect(stars[s][0], stars[s][1], 2, 2);
+        }
+
+        ctx.fillStyle = '#0e1626';
+        ctx.fillRect(0, groundY - 68, 128, 68);
+        ctx.fillRect(18, groundY - 124, 92, 58);
+        ctx.fillRect(36, groundY - 152, 56, 30);
+
+        ctx.fillStyle = '#142034';
+        ctx.fillRect(344, groundY - 82, 136, 82);
+        ctx.fillRect(368, groundY - 128, 94, 48);
+
+        ctx.fillStyle = '#24304a';
+        ctx.fillRect(0, groundY - 24, w, 4);
+        for (var fx = 8; fx < w; fx += 20) {
+          ctx.fillRect(fx, groundY - 28, 3, 28);
+        }
+
+        var lampX = 96;
+        ctx.fillStyle = '#1b2236';
+        ctx.fillRect(lampX, groundY - 178, 6, 178);
+        ctx.fillRect(lampX - 4, groundY - 8, 14, 8);
+        ctx.fillStyle = '#2c3654';
+        ctx.fillRect(lampX - 6, groundY - 184, 18, 6);
+        ctx.fillStyle = '#ffe399';
+        ctx.fillRect(lampX - 2, groundY - 178, 10, 8);
+
+        ctx.fillStyle = 'rgba(255, 221, 140, 0.08)';
+        ctx.beginPath();
+        ctx.moveTo(lampX + 3, groundY - 172);
+        ctx.lineTo(lampX - 75, groundY + 12);
+        ctx.lineTo(lampX + 95, groundY + 12);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#24293d';
+        ctx.fillRect(0, groundY, w, h - groundY);
+        ctx.fillStyle = '#303752';
+        ctx.fillRect(0, groundY, w, 4);
+
+        ctx.fillStyle = '#1b1f30';
+        for (var py = groundY + 16; py < h; py += 18) {
+          ctx.fillRect(0, py, w, 2);
+        }
+        for (var row = 0; row < 5; row++) {
+          var tileY = groundY + 4 + row * 18;
+          var offset = (row % 2) * 24;
+          for (var tx = offset; tx < w; tx += 48) {
+            ctx.fillRect(tx, tileY, 2, 14);
+          }
+        }
+      }
+
+      function drawCheckerBg(ctx, w, h, dark) {
+        var size = 16;
+        var c1 = dark ? '#121522' : '#d8deea';
+        var c2 = dark ? '#181c2e' : '#c6cede';
+        for (var y = 0; y < h; y += size) {
+          for (var x = 0; x < w; x += size) {
+            ctx.fillStyle = (((x / size) + (y / size)) % 2 === 0) ? c1 : c2;
+            ctx.fillRect(x, y, size, size);
+          }
+        }
+      }
+
+      function drawPixelGridOverlay(ctx, x, y, w, h, scale) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.16)';
+        ctx.lineWidth = 1;
+        for (var col = 0; col <= w; col++) {
+          var px = Math.round(x + col * scale) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(px, y);
+          ctx.lineTo(px, y + h * scale);
+          ctx.stroke();
+        }
+        for (var row = 0; row <= h; row++) {
+          var py = Math.round(y + row * scale) + 0.5;
+          ctx.beginPath();
+          ctx.moveTo(x, py);
+          ctx.lineTo(x + w * scale, py);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = 'rgba(106, 169, 255, 0.65)';
+        ctx.strokeRect(Math.round(x) + 0.5, Math.round(y) + 0.5, w * scale, h * scale);
+        ctx.restore();
+      }
+
+      function renderStage() {
+        var ch = getCurrentChar();
+        var w = stageCanvas.width;
+        var h = stageCanvas.height;
+        var groundY = 256;
+
+        stageCtx.clearRect(0, 0, w, h);
+
+        if (state.bg === 'asukayama') {
+          drawAsukayamaBackdrop(stageCtx, w, h, groundY);
+        } else if (state.bg === 'dark') {
+          drawCheckerBg(stageCtx, w, h, true);
+        } else {
+          drawCheckerBg(stageCtx, w, h, false);
+        }
+
+        var spriteW = ch.width * state.scale;
+        var spriteH = ch.height * state.scale;
+        var charX = Math.round((w - spriteW) / 2);
+        var charY = Math.round(groundY - spriteH + 6);
+
+        if (state.showFloorSpot && state.bg !== 'light') {
+          var spotRx = Math.round(spriteW * 0.42);
+          var spotRy = Math.max(8, Math.round(state.scale * 2.2));
+          PR.drawFloorSpot(stageCtx, w / 2, groundY + 6, spotRx, spotRy, ch.imageColor, 0.35);
+        }
+
+        if (state.showShadow) {
+          var isLow = (state.animation === 'kneel' || state.animation === 'breakdown');
+          var shadowRx = Math.round(spriteW * (isLow ? 0.36 : 0.28));
+          var shadowRy = Math.max(4, Math.round(state.scale * 0.9));
+          PR.drawShadow(stageCtx, w / 2, groundY + 6, shadowRx, shadowRy, 0.4);
+        }
+
+        PR.drawCharacter(stageCtx, ch, {
+          animation: state.animation,
+          frameIndex: state.frameIndex,
+          palette: state.palette,
+          expression: state.expression,
+          scale: state.scale,
+          x: charX,
+          y: charY,
+          flipX: state.flipX,
+          outlineColor: state.showOutline ? ch.imageColor : null
+        });
+
+        if (state.showGrid) {
+          drawPixelGridOverlay(stageCtx, charX, charY, ch.width, ch.height, state.scale);
+        }
+
+        var frames = ch.animations[state.animation].frames;
+        var curFrame = frames[state.frameIndex % frames.length];
+        var headTopY = charY + Math.max(0, (curFrame.headOffset.y - 6)) * state.scale;
+        PR.drawBubble(stageCtx, state.bubble, w / 2, headTopY, state.scale, state.tick);
+      }
+
+      function renderStrip() {
+        var ch = getCurrentChar();
+        var animKeys = Object.keys(ch.animations);
+        var w = stripCanvas.width;
+        var h = stripCanvas.height;
+        stripCtx.clearRect(0, 0, w, h);
+        stripCtx.fillStyle = '#0e1322';
+        stripCtx.fillRect(0, 0, w, h);
+
+        var scale = 3;
+        var cellW = Math.floor(w / animKeys.length);
+
+        animKeys.forEach(function (key, idx) {
+          var cx = idx * cellW + Math.floor(cellW / 2);
+          var sx = Math.round(cx - (ch.width * scale) / 2);
+          var sy = 14;
+
+          if (key === state.animation) {
+            stripCtx.fillStyle = 'rgba(106, 169, 255, 0.12)';
+            stripCtx.fillRect(idx * cellW + 6, 6, cellW - 12, h - 12);
+            stripCtx.strokeStyle = '#6aa9ff';
+            stripCtx.lineWidth = 1;
+            stripCtx.strokeRect(idx * cellW + 6.5, 6.5, cellW - 13, h - 13);
+          }
+
+          var stripExpr = state.expression;
+          if (ch.id === 'soyo' && (key === 'kneel' || key === 'breakdown')) {
+            stripExpr = 'desperate';
+          } else if (ch.id === 'sakiko' && key === 'accuse') {
+            stripExpr = 'glare';
+          } else if (ch.id === 'sakiko' && key === 'shakeoff') {
+            stripExpr = 'disgust';
+          } else if (ch.id === 'mutsumi' && key === 'peek') {
+            stripExpr = 'troubled';
+          } else if (ch.id === 'mutsumi' && key === 'lookdown') {
+            stripExpr = 'guilty';
+          } else if (ch.id === 'anon' && key === 'selfie') {
+            stripExpr = 'wink';
+          } else if (ch.id === 'anon' && key === 'panic') {
+            stripExpr = 'panic';
+          } else if (ch.id === 'raana' && key === 'guitar') {
+            stripExpr = 'play';
+          } else if (ch.id === 'raana' && key === 'parfait') {
+            stripExpr = 'munch';
+          } else if (ch.id === 'raana' && key === 'leave') {
+            stripExpr = 'bored';
+          }
+
+          PR.drawShadow(stripCtx, cx, sy + ch.height * scale, 24, 4, 0.35);
+          PR.drawCharacter(stripCtx, ch, {
+            animation: key,
+            frameIndex: 0,
+            palette: state.palette,
+            expression: stripExpr,
+            scale: scale,
+            x: sx,
+            y: sy,
+            flipX: false,
+            outlineColor: state.showOutline ? ch.imageColor : null
+          });
+
+          stripCtx.fillStyle = key === state.animation ? '#ffffff' : '#9aa6c8';
+          stripCtx.font = '12px "Noto Sans TC", sans-serif';
+          stripCtx.textAlign = 'center';
+          stripCtx.fillText(ch.animations[key].label, cx, h - 14);
+        });
+      }
+
+      stripCanvas.addEventListener('click', function (e) {
+        var ch = getCurrentChar();
+        var animKeys = Object.keys(ch.animations);
+        var rect = stripCanvas.getBoundingClientRect();
+        var scaleX = stripCanvas.width / rect.width;
+        var mx = (e.clientX - rect.left) * scaleX;
+        var cellW = Math.floor(stripCanvas.width / animKeys.length);
+        var idx = Math.min(animKeys.length - 1, Math.max(0, Math.floor(mx / cellW)));
+        selectPose(animKeys[idx]);
+      });
+
+      var lastFrameAdvance = 0;
+      var lastBubbleTick = 0;
+      function loop(timestamp) {
+        if (timestamp - lastBubbleTick > 90) {
+          state.tick += 1;
+          lastBubbleTick = timestamp;
+        }
+        var ch = getCurrentChar();
+        var frameInterval = 1000 / Math.max(1, state.fps);
+        if (state.playing && timestamp - lastFrameAdvance >= frameInterval) {
+          var frames = ch.animations[state.animation].frames;
+          state.frameIndex = (state.frameIndex + 1) % frames.length;
+          lastFrameAdvance = timestamp;
+        }
+        renderStage();
+        requestAnimationFrame(loop);
+      }
+
+      validateAllCharacters();
+      selectCharacter(state.charId);
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

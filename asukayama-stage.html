@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>飛鳥山之戰 — 飛鳥山公園舞台測試 (Step 3a)</title>
+  <style>
+    :root {
+      --bg-page: #0c0f1a;
+      --bg-panel: #14192b;
+      --bg-card: #1c2238;
+      --border: #2c3554;
+      --accent: #7ab3ff;
+      --accent-soft: rgba(122, 179, 255, 0.16);
+      --gold: #f5d873;
+      --text-main: #edf1fc;
+      --text-muted: #98a3c4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px 20px;
+      background: radial-gradient(circle at top, #171d36 0%, var(--bg-page) 68%);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(140, 212, 158, 0.15);
+      color: #8cd49e;
+      border: 1px solid rgba(140, 212, 158, 0.4);
+      font-weight: 600;
+    }
+
+    header p {
+      margin: 3px 0 0;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .nav-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.84rem;
+      padding: 6px 12px;
+      border: 1px solid rgba(122, 179, 255, 0.35);
+      border-radius: 6px;
+      background: var(--accent-soft);
+      white-space: nowrap;
+    }
+
+    .nav-link:hover {
+      background: rgba(122, 179, 255, 0.28);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 290px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stage-box, .sidebar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      background: #070912;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: crosshair;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .hud-bar {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #0e1322;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.82rem;
+    }
+
+    .hud-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-muted);
+    }
+
+    .hud-item strong {
+      color: var(--text-main);
+    }
+
+    .sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section h2 {
+      margin: 0 0 8px;
+      font-size: 0.84rem;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .btn-col {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .btn-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .btn-grid.cols-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    button {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: inherit;
+      text-align: center;
+      transition: background 0.14s, border-color 0.14s;
+    }
+
+    button:hover {
+      background: #252d49;
+      border-color: #4f6094;
+    }
+
+    button.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .char-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .check-col {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.82rem;
+    }
+
+    .check-col label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .tip {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      background: #101424;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>
+          飛鳥山公園舞台設計測試
+          <span class="badge">Step 3a · 320×180 世界空間 / 兩層高低差</span>
+        </h1>
+        <p>點擊舞台任意地面可自動尋路（跨越石階與緩坡、繞過噴水池），或使用方向鍵 / WASD 直接移動角色。</p>
+      </div>
+      <a class="nav-link" href="character-preview.html">← 回角色預覽頁</a>
+    </header>
+
+    <div class="layout">
+      <section class="stage-box">
+        <div class="canvas-wrap">
+          <canvas id="stageCanvas" width="960" height="540"></canvas>
+        </div>
+
+        <div class="hud-bar">
+          <div class="hud-item">操作中：<strong id="hudActor">長崎爽世</strong></div>
+          <div class="hud-item">座標：<strong id="hudCoords">(204, 152)</strong></div>
+          <div class="hud-item">區域：<strong id="hudZone">下層噴水廣場</strong></div>
+          <div class="hud-item">高度差：<strong id="hudElevation">+0.0m</strong></div>
+        </div>
+      </section>
+
+      <aside class="sidebar">
+        <div class="section">
+          <h2>操控角色 (WASD / 點擊移動)</h2>
+          <div class="btn-grid" id="actorSelect">
+            <button class="char-btn active" data-actor="soyo"><span class="dot" style="background:#f5d873"></span>爽世</button>
+            <button class="char-btn" data-actor="sakiko"><span class="dot" style="background:#7ab3ff"></span>祥子</button>
+            <button class="char-btn" data-actor="mutsumi"><span class="dot" style="background:#8cd49e"></span>睦</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>經典走位預設 (一鍵測試高低差與空間)</h2>
+          <div class="btn-col" id="presetButtons">
+            <button class="active" data-preset="encounter">1. 剛碰面（路燈下對峙）</button>
+            <button data-preset="kneel">2. 飛鳥山名場面（下跪挽留）</button>
+            <button data-preset="elevation">3. 高低差展示（石階與上層步道）</button>
+            <button data-preset="aftermath">4. 散場離去（上層遠眺）</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>鏡頭視角 (Camera)</h2>
+          <div class="btn-grid" id="cameraButtons">
+            <button class="active" data-cam="full">1x 全景</button>
+            <button data-cam="spotlight">1.5x 路燈</button>
+            <button data-cam="follow">跟隨角色</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>夜晚氛圍 (Lighting Mood)</h2>
+          <div class="btn-grid cols-2" id="moodButtons">
+            <button class="active" data-mood="twilight">第8話紫夜黃昏</button>
+            <button data-mood="midnight">深夜冷藍</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>校服時代切換 (Uniform)</h2>
+          <div class="btn-col" id="uniformButtons">
+            <button class="active" data-uniform="ep8">第8話還原（爽睦冬服・祥夏服）</button>
+            <button data-uniform="winter">全員冬季制服</button>
+            <button data-uniform="summer">全員夏季制服</button>
+          </div>
+        </div>
+
+        <div class="section">
+          <h2>顯示除錯與風格</h2>
+          <div class="check-col">
+            <label><input type="checkbox" id="debugZonesCheck"> 顯示可行走區與高低差 (Debug)</label>
+            <label><input type="checkbox" id="outlineCheck" checked> 角色代表色描邊</label>
+            <label><input type="checkbox" id="floorSpotCheck"> 舞台腳底色光圓盤</label>
+          </div>
+        </div>
+
+        <div class="tip">
+          💡 <strong>高低差結構：</strong><br>
+          • <strong>上層步道</strong>：涼亭、藍販賣機與石牆後方，角色走上去會被石牆與樹叢自然遮擋下半身。<br>
+          • <strong>左側緩坡 & 右側石階</strong>：兩條立體通道連接上下層。<br>
+          • <strong>下層噴水廣場</strong>：大空間可供多人站位、繞行噴水池與路燈下對峙。
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script src="js/pixel-renderer.js"></script>
+  <script src="js/characters/soyo.js"></script>
+  <script src="js/characters/sakiko.js"></script>
+  <script src="js/characters/mutsumi.js"></script>
+  <script src="js/stage-asukayama.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var Stage = window.Asukayama.Stage;
+      var Chars = window.Asukayama.Characters;
+
+      var displayCanvas = document.getElementById('stageCanvas');
+      var displayCtx = displayCanvas.getContext('2d');
+
+      // Offscreen 320x180 pixel buffer for crisp 1:1 pixel rendering
+      var worldCanvas = document.createElement('canvas');
+      worldCanvas.width = Stage.WIDTH;
+      worldCanvas.height = Stage.HEIGHT;
+      var worldCtx = worldCanvas.getContext('2d');
+
+      var hudActorEl = document.getElementById('hudActor');
+      var hudCoordsEl = document.getElementById('hudCoords');
+      var hudZoneEl = document.getElementById('hudZone');
+      var hudElevEl = document.getElementById('hudElevation');
+
+      var actors = {
+        soyo: {
+          id: 'soyo',
+          charDef: Chars.soyo,
+          x: 190,
+          y: 152,
+          flipX: false,
+          animation: 'idle',
+          baseAnimation: 'idle',
+          frameIndex: 0,
+          expression: 'anxious',
+          palette: 'winter',
+          bubble: 'none',
+          path: [],
+          showOutline: true,
+          showFloorSpot: false
+        },
+        sakiko: {
+          id: 'sakiko',
+          charDef: Chars.sakiko,
+          x: 230,
+          y: 148,
+          flipX: true,
+          animation: 'idle',
+          baseAnimation: 'idle',
+          frameIndex: 0,
+          expression: 'cold',
+          palette: 'summer',
+          bubble: 'none',
+          path: [],
+          showOutline: true,
+          showFloorSpot: false
+        },
+        mutsumi: {
+          id: 'mutsumi',
+          charDef: Chars.mutsumi,
+          x: 162,
+          y: 150,
+          flipX: false,
+          animation: 'idle',
+          baseAnimation: 'idle',
+          frameIndex: 0,
+          expression: 'poker',
+          palette: 'winter',
+          bubble: 'dots',
+          path: [],
+          showOutline: true,
+          showFloorSpot: false
+        }
+      };
+
+      var state = {
+        selectedId: 'soyo',
+        cameraMode: 'full',
+        mood: 'twilight',
+        uniformMode: 'ep8',
+        showDebug: false,
+        showOutline: true,
+        showFloorSpot: false,
+        tick: 0,
+        keys: {}
+      };
+
+      function applyUniformMode() {
+        if (state.uniformMode === 'ep8') {
+          actors.soyo.palette = 'winter';
+          actors.mutsumi.palette = 'winter';
+          actors.sakiko.palette = 'summer';
+        } else {
+          actors.soyo.palette = state.uniformMode;
+          actors.mutsumi.palette = state.uniformMode;
+          actors.sakiko.palette = state.uniformMode;
+        }
+      }
+
+      function applyPreset(name) {
+        if (name === 'encounter') {
+          setActorPose('soyo', 184, 152, false, 'talk', 'anxious', 'none');
+          setActorPose('mutsumi', 156, 150, false, 'idle', 'poker', 'dots');
+          setActorPose('sakiko', 228, 148, true, 'idle', 'cold', 'none');
+        } else if (name === 'kneel') {
+          setActorPose('soyo', 202, 150, false, 'kneel', 'desperate', 'sweat');
+          setActorPose('sakiko', 226, 148, true, 'accuse', 'glare', 'anger');
+          setActorPose('mutsumi', 142, 144, false, 'peek', 'troubled', 'dots');
+        } else if (name === 'elevation') {
+          setActorPose('sakiko', 268, 105, false, 'walk', 'cold', 'none');
+          setActorPose('soyo', 250, 126, false, 'plead', 'desperate', 'exclamation');
+          setActorPose('mutsumi', 176, 85, false, 'peek', 'troubled', 'dots');
+        } else if (name === 'aftermath') {
+          setActorPose('sakiko', 120, 85, true, 'turnaway', 'cold', 'none');
+          setActorPose('soyo', 214, 150, false, 'breakdown', 'desperate', 'broken');
+          setActorPose('mutsumi', 106, 146, false, 'lookdown', 'guilty', 'dots');
+        }
+      }
+
+      function setActorPose(id, x, y, flipX, anim, expr, bubble) {
+        var a = actors[id];
+        a.x = x;
+        a.y = y;
+        a.flipX = flipX;
+        a.animation = anim;
+        a.baseAnimation = anim;
+        a.expression = expr;
+        a.bubble = bubble;
+        a.path = [];
+        a.frameIndex = 0;
+      }
+
+      function syncActive(selector, attr, val) {
+        document.querySelectorAll(selector).forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset[attr] === val);
+        });
+      }
+
+      // Wire UI controls
+      document.querySelectorAll('#actorSelect button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.selectedId = btn.dataset.actor;
+          syncActive('#actorSelect button', 'actor', state.selectedId);
+        });
+      });
+
+      document.querySelectorAll('#presetButtons button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          syncActive('#presetButtons button', 'preset', btn.dataset.preset);
+          applyPreset(btn.dataset.preset);
+        });
+      });
+
+      document.querySelectorAll('#cameraButtons button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.cameraMode = btn.dataset.cam;
+          syncActive('#cameraButtons button', 'cam', state.cameraMode);
+        });
+      });
+
+      document.querySelectorAll('#moodButtons button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.mood = btn.dataset.mood;
+          syncActive('#moodButtons button', 'mood', state.mood);
+        });
+      });
+
+      document.querySelectorAll('#uniformButtons button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.uniformMode = btn.dataset.uniform;
+          syncActive('#uniformButtons button', 'uniform', state.uniformMode);
+          applyUniformMode();
+        });
+      });
+
+      document.getElementById('debugZonesCheck').addEventListener('change', function (e) {
+        state.showDebug = e.target.checked;
+      });
+
+      document.getElementById('outlineCheck').addEventListener('change', function (e) {
+        state.showOutline = e.target.checked;
+        Object.keys(actors).forEach(function (k) {
+          actors[k].showOutline = state.showOutline;
+        });
+      });
+
+      document.getElementById('floorSpotCheck').addEventListener('change', function (e) {
+        state.showFloorSpot = e.target.checked;
+        Object.keys(actors).forEach(function (k) {
+          actors[k].showFloorSpot = state.showFloorSpot;
+        });
+      });
+
+      function getCameraViewport() {
+        if (state.cameraMode === 'full') {
+          return { sx: 0, sy: 0, sw: Stage.WIDTH, sh: Stage.HEIGHT };
+        }
+        var zoom = 1.5;
+        var sw = Math.round(Stage.WIDTH / zoom);
+        var sh = Math.round(Stage.HEIGHT / zoom);
+        var target = state.cameraMode === 'spotlight'
+          ? { x: 214, y: 132 }
+          : { x: actors[state.selectedId].x, y: actors[state.selectedId].y - 16 };
+
+        var sx = Math.round(Math.max(0, Math.min(Stage.WIDTH - sw, target.x - sw / 2)));
+        var sy = Math.round(Math.max(0, Math.min(Stage.HEIGHT - sh, target.y - sh / 2)));
+        return { sx: sx, sy: sy, sw: sw, sh: sh };
+      }
+
+      // Click-to-move on canvas
+      displayCanvas.addEventListener('click', function (e) {
+        var rect = displayCanvas.getBoundingClientRect();
+        var nx = (e.clientX - rect.left) / rect.width;
+        var ny = (e.clientY - rect.top) / rect.height;
+        var vp = getCameraViewport();
+        var worldX = vp.sx + nx * vp.sw;
+        var worldY = vp.sy + ny * vp.sh;
+
+        var active = actors[state.selectedId];
+        active.path = Stage.planPath(active.x, active.y, worldX, worldY);
+      });
+
+      window.addEventListener('keydown', function (e) {
+        var k = e.key.toLowerCase();
+        if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', 'w', 'a', 's', 'd'].indexOf(k) !== -1) {
+          state.keys[k] = true;
+          e.preventDefault();
+        }
+      });
+
+      window.addEventListener('keyup', function (e) {
+        state.keys[e.key.toLowerCase()] = false;
+      });
+
+      function updateActors(dt) {
+        var active = actors[state.selectedId];
+        var dx = 0;
+        var dy = 0;
+        if (state.keys['arrowleft'] || state.keys['a']) dx -= 1;
+        if (state.keys['arrowright'] || state.keys['d']) dx += 1;
+        if (state.keys['arrowup'] || state.keys['w']) dy -= 1;
+        if (state.keys['arrowdown'] || state.keys['s']) dy += 1;
+
+        if (dx !== 0 || dy !== 0) {
+          active.path = [];
+          var len = Math.hypot(dx, dy);
+          var speed = 48 * dt;
+          var nx = active.x + (dx / len) * speed;
+          var ny = active.y + (dy / len) * speed;
+
+          if (Stage.isWalkable(nx, ny)) {
+            active.x = nx;
+            active.y = ny;
+          } else if (Stage.isWalkable(nx, active.y)) {
+            active.x = nx;
+          } else if (Stage.isWalkable(active.x, ny)) {
+            active.y = ny;
+          }
+
+          if (dx !== 0) active.flipX = dx < 0;
+          active.animation = 'walk';
+        } else if (active.path && active.path.length > 0) {
+          var target = active.path[0];
+          var pdx = target.x - active.x;
+          var pdy = target.y - active.y;
+          var dist = Math.hypot(pdx, pdy);
+          var step = 52 * dt;
+
+          if (dist <= step) {
+            active.x = target.x;
+            active.y = target.y;
+            active.path.shift();
+            if (active.path.length === 0) {
+              active.animation = 'idle';
+            }
+          } else {
+            active.x += (pdx / dist) * step;
+            active.y += (pdy / dist) * step;
+            if (Math.abs(pdx) > 0.2) active.flipX = pdx < 0;
+            active.animation = 'walk';
+          }
+        } else if (active.animation === 'walk') {
+          active.animation = 'idle';
+        }
+      }
+
+      function updateHUD() {
+        var active = actors[state.selectedId];
+        var zoneId = Stage.getZone(active.x, active.y);
+        var elev = Stage.getElevation(active.x, active.y);
+        hudActorEl.textContent = active.charDef.name;
+        hudActorEl.style.color = active.charDef.imageColor;
+        hudCoordsEl.textContent = '(' + Math.round(active.x) + ', ' + Math.round(active.y) + ')';
+        hudZoneEl.textContent = Stage.getZoneLabel(zoneId);
+        hudElevEl.textContent = '+' + (elev * 2.4).toFixed(1) + 'm';
+      }
+
+      var lastTime = 0;
+      var animTimers = { soyo: 0, sakiko: 0, mutsumi: 0 };
+
+      function loop(timestamp) {
+        if (!lastTime) lastTime = timestamp;
+        var dt = Math.min(0.05, (timestamp - lastTime) / 1000);
+        lastTime = timestamp;
+
+        state.tick += dt * 60;
+        updateActors(dt);
+
+        var list = [actors.soyo, actors.sakiko, actors.mutsumi];
+        list.forEach(function (a) {
+          var animDef = a.charDef.animations[a.animation] || a.charDef.animations.idle;
+          animTimers[a.id] += dt;
+          var interval = 1 / Math.max(1, animDef.fps);
+          if (animTimers[a.id] >= interval) {
+            a.frameIndex = (a.frameIndex + 1) % animDef.frames.length;
+            animTimers[a.id] = 0;
+          }
+        });
+
+        Stage.render(worldCtx, list, {
+          timeTick: state.tick,
+          mood: state.mood,
+          showDebugZones: state.showDebug,
+          selectedActorId: state.selectedId
+        });
+
+        // Draw target waypoint indicator when auto-walking
+        var active = actors[state.selectedId];
+        if (active.path && active.path.length > 0) {
+          var finalPt = active.path[active.path.length - 1];
+          worldCtx.save();
+          worldCtx.strokeStyle = active.charDef.imageColor || '#ffffff';
+          worldCtx.strokeRect(finalPt.x - 3 + 0.5, finalPt.y - 2 + 0.5, 5, 3);
+          worldCtx.restore();
+        }
+
+        // Crisp nearest-neighbor blit from 320x180 world buffer to 960x540 display canvas
+        var vp = getCameraViewport();
+        displayCtx.imageSmoothingEnabled = false;
+        displayCtx.clearRect(0, 0, displayCanvas.width, displayCanvas.height);
+        displayCtx.drawImage(
+          worldCanvas,
+          vp.sx, vp.sy, vp.sw, vp.sh,
+          0, 0, displayCanvas.width, displayCanvas.height
+        );
+
+        updateHUD();
+        requestAnimationFrame(loop);
+      }
+
+      applyUniformMode();
+      applyPreset('encounter');
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1317 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>飛鳥山之戰：失控導演 — Asukayama Battle</title>
+  <style>
+    :root {
+      --bg-page: #090c15;
+      --bg-panel: #131829;
+      --bg-card: #1b2238;
+      --border: #2c3554;
+      --accent: #7ab3ff;
+      --accent-soft: rgba(122, 179, 255, 0.16);
+      --gold: #f5d873;
+      --pain: #f06a78;
+      --chaos: #b388ff;
+      --text-main: #eef2fc;
+      --text-muted: #98a3c4;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 14px 18px 22px;
+      background: radial-gradient(circle at top, #181e38 0%, var(--bg-page) 70%);
+      color: var(--text-main);
+      font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+    }
+
+    .app {
+      max-width: 1260px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .title-group h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: 0.04em;
+    }
+
+    .act-pill {
+      font-size: 0.74rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(245, 216, 115, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(245, 216, 115, 0.42);
+      font-weight: 600;
+    }
+
+    .title-group p {
+      margin: 3px 0 0;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .header-tools {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .audio-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+    }
+
+    .audio-ctrl input[type="range"] {
+      width: 72px;
+      accent-color: var(--accent);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 6px;
+    }
+
+    .nav-link {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.78rem;
+      padding: 5px 9px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--bg-card);
+      transition: color 0.14s, border-color 0.14s;
+    }
+
+    .nav-link:hover {
+      color: var(--text-main);
+      border-color: var(--accent);
+    }
+
+    /* Main Grid */
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (max-width: 1000px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .theater-col, .console-col {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    /* Stage Canvas + Cinema Overlays */
+    .stage-frame {
+      position: relative;
+      background: #05070e;
+      border: 2px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+    }
+
+    .letterbox-top, .letterbox-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 18px;
+      background: rgba(4, 6, 12, 0.88);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .letterbox-top { top: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+    .letterbox-bottom { bottom: 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+
+    .overlay-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      text-align: center;
+      padding: 20px;
+      transition: opacity 0.25s;
+    }
+
+    .overlay-layer.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .start-overlay {
+      background: rgba(7, 10, 20, 0.62);
+      backdrop-filter: blur(2px);
+    }
+
+    .clapper-card {
+      background: rgba(17, 22, 40, 0.94);
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      padding: 20px 28px;
+      max-width: 440px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.65);
+    }
+
+    .clapper-card h2 {
+      margin: 0 0 6px;
+      font-size: 1.3rem;
+      color: var(--gold);
+    }
+
+    .clapper-card p {
+      margin: 0 0 16px;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, #e8b84b, #f5d873);
+      color: #141824;
+      border: none;
+      font-weight: 800;
+      font-size: 0.98rem;
+      padding: 10px 24px;
+      border-radius: 8px;
+      cursor: pointer;
+      letter-spacing: 0.06em;
+      box-shadow: 0 4px 14px rgba(245, 216, 115, 0.3);
+    }
+
+    .action-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .banner-overlay {
+      background: rgba(6, 8, 16, 0.72);
+      pointer-events: none;
+    }
+
+    .banner-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.8);
+    }
+
+    .banner-sub {
+      margin-top: 6px;
+      font-size: 0.95rem;
+      color: var(--gold);
+      letter-spacing: 0.08em;
+    }
+
+    .ending-overlay {
+      background: rgba(6, 8, 16, 0.8);
+    }
+
+    .poster-card {
+      background: #12172a;
+      border: 2px solid var(--accent);
+      border-radius: 10px;
+      padding: 20px 26px;
+      max-width: 470px;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.75);
+    }
+
+    .poster-sub {
+      font-size: 0.75rem;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .poster-card h2 {
+      margin: 0 0 12px;
+      font-size: 1.35rem;
+      color: var(--gold);
+    }
+
+    .poster-scores {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 12px;
+      font-size: 0.86rem;
+    }
+
+    .score-chip {
+      padding: 4px 12px;
+      border-radius: 6px;
+      background: #1b2238;
+      border: 1px solid var(--border);
+    }
+
+    .poster-review {
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: #dce3f7;
+      margin: 0 0 16px;
+    }
+
+    .poster-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* Dialogue Box */
+    .dialogue-box {
+      margin-top: 10px;
+      background: #0c1120;
+      border: 2px solid #495885;
+      box-shadow: inset 0 0 0 2px #1a223c;
+      border-radius: 8px;
+      padding: 12px 16px;
+      min-height: 98px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+
+    .dialogue-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .speaker-badge {
+      padding: 2px 12px;
+      border-radius: 4px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      border: 1px solid #5982c4;
+      background: #242b42;
+      color: #eef5ff;
+    }
+
+    .dialogue-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+
+    .dialogue-text {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #f6f8ff;
+      min-height: 3.1em;
+    }
+
+    /* Right Console */
+    .console-col {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .panel-section h3 {
+      margin: 0 0 7px;
+      font-size: 0.82rem;
+      color: var(--gold);
+      letter-spacing: 0.04em;
+    }
+
+    .btn-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .btn-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    button.ctrl {
+      background: var(--bg-card);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background 0.14s, border-color 0.14s;
+    }
+
+    button.ctrl:hover {
+      background: #252e4a;
+      border-color: #536599;
+    }
+
+    button.ctrl.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    button.ctrl.primary {
+      background: rgba(245, 216, 115, 0.16);
+      border-color: rgba(245, 216, 115, 0.5);
+      color: var(--gold);
+      font-weight: 700;
+    }
+
+    button.ctrl.primary:hover {
+      background: rgba(245, 216, 115, 0.28);
+    }
+
+    .check-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+
+    .meter-block {
+      background: #0e1322;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .meter-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.78rem;
+    }
+
+    .meter-head {
+      display: flex;
+      justify-content: space-between;
+      color: var(--text-muted);
+    }
+
+    .meter-track {
+      height: 8px;
+      background: #1a2138;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .meter-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    .meter-fill.pain {
+      background: linear-gradient(90deg, #ff9a76, var(--pain));
+    }
+
+    .meter-fill.chaos {
+      background: linear-gradient(90deg, #7ab3ff, var(--chaos));
+    }
+
+    /* Livestream Danmaku Layer */
+    .danmaku-layer {
+      position: absolute;
+      inset: 20px 0 20px 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 3;
+    }
+
+    .danmaku-layer.hidden {
+      display: none;
+    }
+
+    .live-badge {
+      position: absolute;
+      top: 8px;
+      left: 12px;
+      background: rgba(232, 48, 86, 0.9);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 4px;
+      letter-spacing: 0.06em;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+      animation: pulse 1s infinite;
+    }
+
+    .danmaku-item {
+      position: absolute;
+      right: -280px;
+      white-space: nowrap;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+      animation: danmakuScroll 5.2s linear forwards;
+    }
+
+    @keyframes danmakuScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-1280px); }
+    }
+
+    /* Live Director Intervention Bar */
+    .live-bar {
+      margin-top: 10px;
+      background: #101526;
+      border: 1px solid #39456e;
+      border-radius: 8px;
+      padding: 9px 11px;
+    }
+
+    .live-bar-title {
+      font-size: 0.78rem;
+      color: var(--chaos);
+      font-weight: 700;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .live-bar-title span {
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .live-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    @media (max-width: 720px) {
+      .live-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    button.live-btn {
+      background: linear-gradient(180deg, #242b47, #1a2036);
+      color: #f4f7ff;
+      border: 1px solid #4c5b8c;
+      border-radius: 6px;
+      padding: 7px 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.08s, border-color 0.14s, background 0.14s;
+    }
+
+    button.live-btn:hover {
+      background: linear-gradient(180deg, #323c63, #232b47);
+      border-color: var(--chaos);
+    }
+
+    button.live-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* Pre-shoot Chaos Modifiers */
+    .mod-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .mod-header h3 {
+      margin: 0;
+    }
+
+    .mod-quick {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mod-quick button {
+      padding: 3px 7px;
+      font-size: 0.72rem;
+    }
+
+    .mod-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .mod-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      background: #0f1424;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      cursor: pointer;
+      transition: border-color 0.14s, background 0.14s;
+    }
+
+    .mod-item:hover {
+      border-color: #4f6094;
+    }
+
+    .mod-item.active {
+      background: rgba(179, 136, 255, 0.12);
+      border-color: var(--chaos);
+    }
+
+    .mod-item input {
+      margin-top: 3px;
+      accent-color: var(--chaos);
+    }
+
+    .mod-name {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .mod-desc {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+
+    /* Gallery Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 7, 14, 0.82);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      padding: 18px;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-box {
+      background: var(--bg-panel);
+      border: 2px solid var(--accent);
+      border-radius: 12px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      padding: 18px 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-head h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: var(--gold);
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .gallery-card {
+      background: #0e1322;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+    }
+
+    .gallery-card.unlocked {
+      border-color: var(--gold);
+      background: linear-gradient(180deg, #171e36, #101526);
+    }
+
+    .gallery-card.locked {
+      opacity: 0.55;
+    }
+
+    .gallery-sub {
+      font-size: 0.68rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+    }
+
+    .gallery-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--gold);
+      margin: 4px 0 6px;
+    }
+
+    .gallery-review {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="title-group">
+        <h1>
+          飛鳥山之戰：失控導演
+          <span class="act-pill" id="actBadge">待機準備 · 正史篇</span>
+        </h1>
+        <p>《BanG Dream! It's MyGO!!!!!》第 8 話純 JS 像素劇場 — 正史重現 × 失控魔改導演系統</p>
+      </div>
+
+      <div class="header-tools">
+        <div class="audio-ctrl">
+          <button class="ctrl" id="muteBtn" style="padding:3px 8px;">🔊 音效</button>
+          <input type="range" id="volumeSlider" min="0" max="100" value="55">
+        </div>
+        <div class="nav-links">
+          <button class="ctrl primary" id="openGalleryBtn" style="padding:5px 10px;">🎞️ 結局圖鑑 (<span id="galleryCount">0/9</span>)</button>
+          <a class="nav-link" href="character-preview.html">角色預覽</a>
+          <a class="nav-link" href="asukayama-stage.html">舞台自由走動</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Left: Theater Screen & Dialogue -->
+      <section class="theater-col">
+        <div class="stage-frame" id="stageFrame">
+          <canvas id="stageCanvas" width="960" height="540"></canvas>
+          <div class="letterbox-top"></div>
+          <div class="letterbox-bottom"></div>
+
+          <!-- Anon Livestream Danmaku Overlay -->
+          <div class="danmaku-layer hidden" id="danmakuLayer">
+            <div class="live-badge">● LIVE · ANON TOKYO</div>
+          </div>
+
+          <!-- Start Clapper Overlay -->
+          <div class="overlay-layer start-overlay" id="startOverlay">
+            <div class="clapper-card">
+              <h2>🎬 飛鳥山之戰：失控導演</h2>
+              <p>可純欣賞動畫第 8 話完整正史演出，或在右側勾選魔改設定、演出途中按即時干預按鈕，讓情況從糟糕變得難以理解！</p>
+              <button class="action-btn" id="startActionBtn">ACTION! 開始演出</button>
+            </div>
+          </div>
+
+          <!-- Act Title Card Overlay -->
+          <div class="overlay-layer banner-overlay hidden" id="bannerOverlay">
+            <div class="banner-title" id="bannerTitle">第一幕</div>
+            <div class="banner-sub" id="bannerSub">飛鳥山的夜晚</div>
+          </div>
+
+          <!-- Ending Poster Overlay -->
+          <div class="overlay-layer ending-overlay hidden" id="endingOverlay">
+            <div class="poster-card">
+              <div class="poster-sub" id="endingSub">CANONICAL ENDING</div>
+              <h2 id="endingTitle">🎬 正史：冰冷的飛鳥山</h2>
+              <div class="poster-scores">
+                <div class="score-chip">胃痛度：<strong id="endingPain" style="color:var(--pain)">100%</strong></div>
+                <div class="score-chip">難以理解度：<strong id="endingChaos" style="color:var(--chaos)">0%</strong></div>
+              </div>
+              <p class="poster-review" id="endingReview"></p>
+              <div class="poster-actions">
+                <button class="action-btn" id="replayBtn">🔄 重新開拍</button>
+                <button class="ctrl" id="jumpAct3EndBtn" style="padding:10px 14px;">重看第三幕</button>
+                <button class="ctrl primary" id="openGalleryEndBtn" style="padding:10px 14px;">🎞️ 結局圖鑑</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dialogue-box" id="dialogueBox">
+          <div class="dialogue-top">
+            <span class="speaker-badge" id="speakerBadge">導演場記</span>
+            <span class="dialogue-hint" id="dialogueHint">點擊畫面或按 Space 繼續 ▼</span>
+          </div>
+          <div class="dialogue-text" id="dialogueText">按下「ACTION! 開始演出」或右側第一幕～第四幕按鈕即可開始；可先在右側勾選魔改設定！</div>
+        </div>
+
+        <div class="live-bar">
+          <div class="live-bar-title">
+            ⚡ 即時導演干預（演出途中隨時可按）
+            <span>直接往現場丟突發事件！</span>
+          </div>
+          <div class="live-grid" id="liveActionGrid"></div>
+        </div>
+      </section>
+
+      <!-- Right: Director Console -->
+      <aside class="console-col">
+        <div class="panel-section">
+          <h3>🎬 場記拍板控制</h3>
+          <div class="btn-grid-2">
+            <button class="ctrl primary" id="playPauseBtn">▶ ACTION!</button>
+            <button class="ctrl" id="advanceBtn">⏭ 下一句</button>
+            <button class="ctrl" id="restartBtn">🔄 重頭重拍</button>
+            <button class="ctrl" id="autoAdvBtn">自動推進：開</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>⏩ 演出倍速</h3>
+          <div class="btn-grid-3" id="speedButtons">
+            <button class="ctrl active" data-speed="1">1x 原速</button>
+            <button class="ctrl" data-speed="1.5">1.5x</button>
+            <button class="ctrl" data-speed="2">2x 快轉</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>📖 跳轉幕次 (章節直達)</h3>
+          <div class="btn-grid-2" id="actButtons"></div>
+        </div>
+
+        <div class="panel-section">
+          <h3>🎥 導演即時機位 (Camera)</h3>
+          <div class="btn-grid-2" id="camButtons">
+            <button class="ctrl active" data-cam="auto">自動運鏡 (劇本)</button>
+            <button class="ctrl" data-cam="full">1x 公園全景</button>
+            <button class="ctrl" data-cam="soyo">特寫：爽世</button>
+            <button class="ctrl" data-cam="sakiko">特寫：祥子</button>
+            <button class="ctrl" data-cam="mutsumi">特寫：睦</button>
+            <button class="ctrl" data-cam="anon">特寫：愛音</button>
+            <button class="ctrl" data-cam="raana">特寫：樂奈</button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>👔 校服與表現設定</h3>
+          <div class="btn-grid-3" id="uniformButtons" style="margin-bottom:7px;">
+            <button class="ctrl active" data-uniform="ep8">第8話</button>
+            <button class="ctrl" data-uniform="winter">全冬服</button>
+            <button class="ctrl" data-uniform="summer">全夏服</button>
+          </div>
+          <label class="check-line">
+            <input type="checkbox" id="outlineCheck" checked> 顯示角色代表色描邊
+          </label>
+        </div>
+
+        <div class="panel-section">
+          <h3>📊 現場情緒指標</h3>
+          <div class="meter-block">
+            <div class="meter-row">
+              <div class="meter-head"><span>💔 胃痛度</span><strong id="painVal">0%</strong></div>
+              <div class="meter-track"><div class="meter-fill pain" id="painBar"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head"><span>🌀 難以理解度</span><strong id="chaosVal">0%</strong></div>
+              <div class="meter-track"><div class="meter-fill chaos" id="chaosBar"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="mod-header">
+            <h3>🌀 魔改劇本設定 (可自由疊加)</h3>
+            <div class="mod-quick">
+              <button class="ctrl" id="resetModsBtn">正史</button>
+              <button class="ctrl primary" id="allModsBtn">全開失控</button>
+            </div>
+          </div>
+          <div class="mod-list" id="modList"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Ending Collection Modal -->
+  <div class="modal-backdrop hidden" id="galleryModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2>🎞️ 導演作品集 — 飛鳥山結局海報圖鑑 (<span id="galleryModalCount">0/9</span>)</h2>
+        <button class="ctrl" id="closeGalleryBtn">✕ 關閉</button>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </div>
+
+  <script src="js/pixel-renderer.js"></script>
+  <script src="js/characters/soyo.js"></script>
+  <script src="js/characters/sakiko.js"></script>
+  <script src="js/characters/mutsumi.js"></script>
+  <script src="js/characters/anon.js"></script>
+  <script src="js/characters/raana.js"></script>
+  <script src="js/stage-asukayama.js"></script>
+  <script src="js/audio-engine.js"></script>
+  <script src="js/chaos-mods.js"></script>
+  <script src="js/script-canon.js"></script>
+  <script src="js/director-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var Stage = window.Asukayama.Stage;
+      var Audio = window.Asukayama.AudioEngine;
+      var Chaos = window.Asukayama.ChaosMods;
+      var canonScript = window.Asukayama.Scripts.canon;
+
+      var displayCanvas = document.getElementById('stageCanvas');
+      var displayCtx = displayCanvas.getContext('2d');
+
+      var worldCanvas = document.createElement('canvas');
+      worldCanvas.width = Stage.WIDTH;
+      worldCanvas.height = Stage.HEIGHT;
+      var worldCtx = worldCanvas.getContext('2d');
+
+      // UI Elements
+      var actBadgeEl = document.getElementById('actBadge');
+      var startOverlayEl = document.getElementById('startOverlay');
+      var bannerOverlayEl = document.getElementById('bannerOverlay');
+      var bannerTitleEl = document.getElementById('bannerTitle');
+      var bannerSubEl = document.getElementById('bannerSub');
+      var endingOverlayEl = document.getElementById('endingOverlay');
+      var endingSubEl = document.getElementById('endingSub');
+      var endingTitleEl = document.getElementById('endingTitle');
+      var endingPainEl = document.getElementById('endingPain');
+      var endingChaosEl = document.getElementById('endingChaos');
+      var endingReviewEl = document.getElementById('endingReview');
+      var danmakuLayerEl = document.getElementById('danmakuLayer');
+
+      var speakerBadgeEl = document.getElementById('speakerBadge');
+      var dialogueTextEl = document.getElementById('dialogueText');
+      var dialogueHintEl = document.getElementById('dialogueHint');
+
+      var playPauseBtn = document.getElementById('playPauseBtn');
+      var autoAdvBtn = document.getElementById('autoAdvBtn');
+      var muteBtn = document.getElementById('muteBtn');
+      var volumeSlider = document.getElementById('volumeSlider');
+      var actButtonsEl = document.getElementById('actButtons');
+      var modListEl = document.getElementById('modList');
+      var liveActionGridEl = document.getElementById('liveActionGrid');
+
+      var galleryModalEl = document.getElementById('galleryModal');
+      var galleryGridEl = document.getElementById('galleryGrid');
+      var galleryCountEl = document.getElementById('galleryCount');
+      var galleryModalCountEl = document.getElementById('galleryModalCount');
+
+      var painValEl = document.getElementById('painVal');
+      var painBarEl = document.getElementById('painBar');
+      var chaosValEl = document.getElementById('chaosVal');
+      var chaosBarEl = document.getElementById('chaosBar');
+
+      function syncActive(selector, attr, val) {
+        document.querySelectorAll(selector).forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset[attr] === val);
+        });
+      }
+
+      function spawnDanmaku(text) {
+        var el = document.createElement('div');
+        el.className = 'danmaku-item';
+        el.textContent = text;
+        el.style.top = (14 + Math.floor(Math.random() * 68)) + '%';
+        var palette = ['#ffffff', '#ffe066', '#ff99c8', '#99e2ff', '#a8ff9e'];
+        el.style.color = palette[Math.floor(Math.random() * palette.length)];
+        danmakuLayerEl.appendChild(el);
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 5300);
+      }
+
+      function refreshGallery() {
+        var unlocked = Chaos.loadUnlockedEndings();
+        var keys = Object.keys(Chaos.ENDINGS);
+        var countText = unlocked.length + '/' + keys.length;
+        galleryCountEl.textContent = countText;
+        galleryModalCountEl.textContent = countText;
+
+        galleryGridEl.innerHTML = '';
+        keys.forEach(function (k) {
+          var end = Chaos.ENDINGS[k];
+          var isUnlocked = unlocked.indexOf(k) !== -1;
+          var card = document.createElement('div');
+          card.className = 'gallery-card ' + (isUnlocked ? 'unlocked' : 'locked');
+          card.innerHTML =
+            '<div class="gallery-sub">' + (isUnlocked ? end.subtitle : 'LOCKED · 未解鎖') + '</div>' +
+            '<div class="gallery-title">' + (isUnlocked ? end.title : '🎬 ？？？') + '</div>' +
+            '<div class="gallery-review">' + (isUnlocked ? end.review : '嘗試不同的魔改設定與即時導演干預來解鎖此結局！') + '</div>';
+          galleryGridEl.appendChild(card);
+        });
+      }
+
+      var engine = window.Asukayama.DirectorEngine.create({
+        onDialogue: function (dlg) {
+          if (!dlg) return;
+          speakerBadgeEl.textContent = dlg.speakerName;
+          speakerBadgeEl.style.background = dlg.tagBg;
+          speakerBadgeEl.style.color = dlg.tagColor;
+          speakerBadgeEl.style.borderColor = dlg.tagColor;
+          dialogueTextEl.textContent = dlg.text.slice(0, dlg.shown);
+          dialogueHintEl.textContent = dlg.done ? '點擊或按 Space 下一句 ▼' : '點擊可立即顯示完整台詞';
+        },
+        onDanmaku: function (msg) {
+          spawnDanmaku(msg);
+        },
+        onActChange: function (act) {
+          actBadgeEl.textContent = act.label;
+          syncActive('#actButtons button', 'act', act.id);
+        },
+        onEnding: function (end) {
+          endingSubEl.textContent = end.subtitle || 'ENDING';
+          endingTitleEl.textContent = end.title;
+          endingPainEl.textContent = end.painScore + '%';
+          endingChaosEl.textContent = end.chaosScore + '%';
+          endingReviewEl.textContent = end.review || '';
+          endingOverlayEl.classList.remove('hidden');
+          refreshGallery();
+        },
+        onStateChange: function (snap) {
+          startOverlayEl.classList.toggle('hidden', snap.status !== 'idle');
+          if (snap.status !== 'ended') {
+            endingOverlayEl.classList.add('hidden');
+          }
+
+          danmakuLayerEl.classList.toggle('hidden', !(snap.activeMods && snap.activeMods.anon_stream));
+
+          if (snap.banner) {
+            bannerTitleEl.textContent = snap.banner.title;
+            bannerSubEl.textContent = snap.banner.subtitle;
+            bannerOverlayEl.classList.remove('hidden');
+          } else {
+            bannerOverlayEl.classList.add('hidden');
+          }
+
+          if (snap.status === 'playing') {
+            playPauseBtn.textContent = '⏸ 暫停';
+            playPauseBtn.classList.add('active');
+          } else if (snap.status === 'paused') {
+            playPauseBtn.textContent = '▶ 繼續';
+            playPauseBtn.classList.remove('active');
+          } else {
+            playPauseBtn.textContent = '▶ ACTION!';
+            playPauseBtn.classList.remove('active');
+          }
+
+          autoAdvBtn.textContent = '自動推進：' + (snap.autoAdvance ? '開' : '關');
+          autoAdvBtn.classList.toggle('active', snap.autoAdvance);
+
+          painValEl.textContent = snap.pain + '%';
+          painBarEl.style.width = snap.pain + '%';
+          chaosValEl.textContent = snap.chaos + '%';
+          chaosBarEl.style.width = snap.chaos + '%';
+
+          var modeTag = snap.chaos > 0 ? '失控導演篇' : '正史篇';
+          actBadgeEl.textContent = snap.status === 'idle' ? ('待機準備 · ' + modeTag) : snap.actLabel;
+          syncModCheckboxes(snap.activeMods || {});
+        }
+      });
+
+      function syncModCheckboxes(activeMods) {
+        modListEl.querySelectorAll('.mod-item').forEach(function (item) {
+          var id = item.dataset.mod;
+          var checked = !!activeMods[id];
+          item.classList.toggle('active', checked);
+          var cb = item.querySelector('input');
+          if (cb) cb.checked = checked;
+        });
+      }
+
+      // Build 8 Pre-shoot Modifiers
+      Chaos.MODIFIERS.forEach(function (m) {
+        var label = document.createElement('label');
+        label.className = 'mod-item';
+        label.dataset.mod = m.id;
+        var input = document.createElement('input');
+        input.type = 'checkbox';
+        input.addEventListener('change', function () {
+          engine.setModifier(m.id, input.checked);
+        });
+        var body = document.createElement('div');
+        body.innerHTML = '<div class="mod-name">' + m.icon + ' ' + m.name + '</div><div class="mod-desc">' + m.desc + '</div>';
+        label.appendChild(input);
+        label.appendChild(body);
+        modListEl.appendChild(label);
+      });
+
+      // Build 5 Live Intervention Buttons
+      Chaos.LIVE_ACTIONS.forEach(function (act) {
+        var btn = document.createElement('button');
+        btn.className = 'live-btn';
+        btn.textContent = act.label;
+        btn.addEventListener('click', function () {
+          engine.triggerLiveAction(act.id);
+        });
+        liveActionGridEl.appendChild(btn);
+      });
+
+      document.getElementById('resetModsBtn').addEventListener('click', function () {
+        engine.setAllModifiers(false);
+      });
+
+      document.getElementById('allModsBtn').addEventListener('click', function () {
+        engine.setAllModifiers(true);
+      });
+
+      document.getElementById('openGalleryBtn').addEventListener('click', function () {
+        refreshGallery();
+        galleryModalEl.classList.remove('hidden');
+      });
+
+      document.getElementById('openGalleryEndBtn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        refreshGallery();
+        galleryModalEl.classList.remove('hidden');
+      });
+
+      document.getElementById('closeGalleryBtn').addEventListener('click', function () {
+        galleryModalEl.classList.add('hidden');
+      });
+
+      galleryModalEl.addEventListener('click', function (e) {
+        if (e.target === galleryModalEl) galleryModalEl.classList.add('hidden');
+      });
+
+      engine.loadScript(canonScript);
+      refreshGallery();
+
+      // Build Act chapter jump buttons
+      canonScript.acts.forEach(function (act) {
+        var btn = document.createElement('button');
+        btn.className = 'ctrl';
+        btn.dataset.act = act.id;
+        btn.textContent = act.shortLabel;
+        btn.addEventListener('click', function () {
+          engine.jumpToAct(act.id);
+        });
+        actButtonsEl.appendChild(btn);
+      });
+
+      // Wire controls
+      document.getElementById('startActionBtn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        engine.start();
+      });
+
+      document.getElementById('replayBtn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        engine.start();
+      });
+
+      document.getElementById('jumpAct3EndBtn').addEventListener('click', function (e) {
+        e.stopPropagation();
+        engine.jumpToAct('act3');
+      });
+
+      playPauseBtn.addEventListener('click', function () {
+        engine.togglePause();
+      });
+
+      document.getElementById('advanceBtn').addEventListener('click', function () {
+        Audio.unlock();
+        var snap = engine.getSnapshot();
+        if (snap.status === 'idle') engine.start();
+        else if (snap.status === 'paused') engine.resume();
+        else engine.advance();
+      });
+
+      document.getElementById('restartBtn').addEventListener('click', function () {
+        engine.start();
+      });
+
+      autoAdvBtn.addEventListener('click', function () {
+        var snap = engine.getSnapshot();
+        engine.setAutoAdvance(!snap.autoAdvance);
+      });
+
+      document.querySelectorAll('#speedButtons button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var s = parseFloat(btn.dataset.speed);
+          engine.setSpeed(s);
+          syncActive('#speedButtons button', 'speed', btn.dataset.speed);
+        });
+      });
+
+      document.querySelectorAll('#camButtons button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          engine.setCameraOverride(btn.dataset.cam);
+          syncActive('#camButtons button', 'cam', btn.dataset.cam);
+        });
+      });
+
+      document.querySelectorAll('#uniformButtons button').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          engine.setUniformMode(btn.dataset.uniform);
+          syncActive('#uniformButtons button', 'uniform', btn.dataset.uniform);
+        });
+      });
+
+      document.getElementById('outlineCheck').addEventListener('change', function (e) {
+        engine.setShowOutline(e.target.checked);
+      });
+
+      // Audio controls
+      var muted = false;
+      muteBtn.addEventListener('click', function () {
+        Audio.unlock();
+        muted = !muted;
+        Audio.setMuted(muted);
+        muteBtn.textContent = muted ? '🔇 靜音' : '🔊 音效';
+      });
+
+      volumeSlider.addEventListener('input', function () {
+        Audio.unlock();
+        Audio.setVolume(parseInt(volumeSlider.value, 10) / 100);
+      });
+
+      // Click stage or dialogue to advance
+      function handleAdvanceClick() {
+        Audio.unlock();
+        var snap = engine.getSnapshot();
+        if (snap.status === 'idle') {
+          engine.start();
+        } else if (snap.status === 'playing') {
+          engine.advance();
+        }
+      }
+
+      document.getElementById('stageFrame').addEventListener('click', handleAdvanceClick);
+      document.getElementById('dialogueBox').addEventListener('click', handleAdvanceClick);
+
+      window.addEventListener('keydown', function (e) {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          e.preventDefault();
+          handleAdvanceClick();
+        }
+      });
+
+      // Main 60fps theater loop
+      var lastTs = 0;
+      function loop(ts) {
+        if (!lastTs) lastTs = ts;
+        var dt = Math.min(0.06, (ts - lastTs) / 1000);
+        lastTs = ts;
+
+        engine.update(dt);
+        var snap = engine.getSnapshot();
+
+        // Update banner visibility smoothly
+        if (snap.banner) {
+          bannerTitleEl.textContent = snap.banner.title;
+          bannerSubEl.textContent = snap.banner.subtitle;
+          bannerOverlayEl.classList.remove('hidden');
+        } else {
+          bannerOverlayEl.classList.add('hidden');
+        }
+
+        // Render world to offscreen 320x180 canvas
+        engine.renderWorld(worldCtx);
+
+        // Blit camera viewport to 960x540 display canvas
+        var vp = engine.getCameraViewport();
+        displayCtx.imageSmoothingEnabled = false;
+        displayCtx.clearRect(0, 0, displayCanvas.width, displayCanvas.height);
+        displayCtx.drawImage(
+          worldCanvas,
+          vp.sx, vp.sy, vp.sw, vp.sh,
+          0, 0, displayCanvas.width, displayCanvas.height
+        );
+
+        // Dramatic spotlight vignette & impact flash overlays
+        if (snap.vignetteAlpha > 0) {
+          var grad = displayCtx.createRadialGradient(
+            displayCanvas.width * 0.5, displayCanvas.height * 0.5, displayCanvas.height * 0.22,
+            displayCanvas.width * 0.5, displayCanvas.height * 0.5, displayCanvas.width * 0.65
+          );
+          grad.addColorStop(0, 'rgba(0,0,0,0)');
+          grad.addColorStop(1, 'rgba(4, 6, 16, ' + snap.vignetteAlpha.toFixed(2) + ')');
+          displayCtx.fillStyle = grad;
+          displayCtx.fillRect(0, 0, displayCanvas.width, displayCanvas.height);
+        }
+
+        if (snap.flashAlpha > 0.01) {
+          displayCtx.fillStyle = 'rgba(255, 255, 255, ' + snap.flashAlpha.toFixed(2) + ')';
+          displayCtx.fillRect(0, 0, displayCanvas.width, displayCanvas.height);
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      requestAnimationFrame(loop);
+    })();
+  </script>
+</body>
+</html>
